@@ -9,8 +9,22 @@ export const bg = createUniformGravity({ g: G });
 
 export function floorCeilingPortals(h = 2, R = 1) {
   return [
-    makePortal({ id: 1, center: [0, 0, 0], normal: [0, 1, 0], up: [0, 0, -1], radius: R, linkId: 2 }),
-    makePortal({ id: 2, center: [0, h, 0], normal: [0, -1, 0], up: [0, 0, -1], radius: R, linkId: 1 }),
+    makePortal({
+      id: 1,
+      center: [0, 0, 0],
+      normal: [0, 1, 0],
+      up: [0, 0, -1],
+      radius: R,
+      linkId: 2,
+    }),
+    makePortal({
+      id: 2,
+      center: [0, h, 0],
+      normal: [0, -1, 0],
+      up: [0, 0, -1],
+      radius: R,
+      linkId: 1,
+    }),
   ];
 }
 
@@ -22,7 +36,14 @@ export function floorCeilingPair(h = 2, R = 1) {
 export function tiltedPortals() {
   const s = Math.SQRT1_2;
   return [
-    makePortal({ id: 1, center: [0, 0, 0], normal: [0, 1, 0], up: [0, 0, -1], radius: 1, linkId: 2 }),
+    makePortal({
+      id: 1,
+      center: [0, 0, 0],
+      normal: [0, 1, 0],
+      up: [0, 0, -1],
+      radius: 1,
+      linkId: 2,
+    }),
     makePortal({ id: 2, center: [3, 2, 0], normal: [-s, -s, 0], radius: 1, linkId: 1 }),
   ];
 }

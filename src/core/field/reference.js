@@ -20,12 +20,18 @@ export function buildPanels(portal, rings, sectors) {
     for (let j = 0; j < sectors; j++) {
       const th0 = j * dth;
       const thc = th0 + dth / 2;
-      const a = dr, b = rc * dth;
+      const a = dr,
+        b = rc * dth;
       panels.push({
-        portal, r0, dr, th0, dth,
+        portal,
+        r0,
+        dr,
+        th0,
+        dth,
         c: fromLocal(portal, { x: rc * Math.cos(thc), y: rc * Math.sin(thc), z: 0 }),
         area: rc * dr * dth,
-        a, b,
+        a,
+        b,
         size: Math.hypot(a, b),
         // ∫∫ dA/r at the centre of an a×b rectangle = 2[a·asinh(b/a) + b·asinh(a/b)]
         self: INV4PI * 2 * (a * Math.asinh(b / a) + b * Math.asinh(a / b)),
@@ -46,7 +52,8 @@ function subdivisions(p, d) {
 }
 
 function forEachSub(p, kr, kt, fn) {
-  const sdr = p.dr / kr, sdt = p.dth / kt;
+  const sdr = p.dr / kr,
+    sdt = p.dth / kt;
   for (let i = 0; i < kr; i++) {
     const r = p.r0 + (i + 0.5) * sdr;
     for (let j = 0; j < kt; j++) {
@@ -61,7 +68,9 @@ function potentialCoef(p, x) {
   if (d > NEAR_FACTOR * p.size) return (p.area * INV4PI) / d;
   const [kr, kt] = subdivisions(p, d);
   let s = 0;
-  forEachSub(p, kr, kt, (q, area) => { s += area / V.distance(x, q); });
+  forEachSub(p, kr, kt, (q, area) => {
+    s += area / V.distance(x, q);
+  });
   return s * INV4PI;
 }
 
@@ -115,7 +124,8 @@ export function solveDisks(disks, { rings = 16, sectors = 24 } = {}) {
     /** Total charge on disk `di` (or all disks). */
     charge(di = -1) {
       let q = 0;
-      for (let j = 0; j < n; j++) if (di < 0 || panels[j].disk === di) q += sigma[j] * panels[j].area;
+      for (let j = 0; j < n; j++)
+        if (di < 0 || panels[j].disk === di) q += sigma[j] * panels[j].area;
       return q;
     },
   };
@@ -129,8 +139,14 @@ export function solveDisks(disks, { rings = 16, sectors = 24 } = {}) {
 export function solveReferencePairs(pairs, background, opts = {}) {
   const disks = [];
   for (const pair of pairs) {
-    disks.push({ portal: pair.a, value: (x) => 0.5 * (background.potential(pair.map.point(x)) - background.potential(x)) });
-    disks.push({ portal: pair.b, value: (y) => 0.5 * (background.potential(pair.inverse.point(y)) - background.potential(y)) });
+    disks.push({
+      portal: pair.a,
+      value: (x) => 0.5 * (background.potential(pair.map.point(x)) - background.potential(x)),
+    });
+    disks.push({
+      portal: pair.b,
+      value: (y) => 0.5 * (background.potential(pair.inverse.point(y)) - background.potential(y)),
+    });
   }
   return solveDisks(disks, opts);
 }

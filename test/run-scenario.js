@@ -13,7 +13,9 @@ const opt = (name, def) => {
 };
 
 if (!levelPath) {
-  console.log('usage: node test/run-scenario.js <level.json> [--steps N] [--out file.csv] [--every K]');
+  console.log(
+    'usage: node test/run-scenario.js <level.json> [--steps N] [--out file.csv] [--every K]'
+  );
 } else {
   const level = JSON.parse(fs.readFileSync(levelPath, 'utf8'));
   const steps = Number(opt('steps', 2000));
@@ -25,12 +27,31 @@ if (!levelPath) {
     if (s % every === 0) {
       for (const p of world.particles) {
         const E = world.energy(p);
-        lines.push([world.stepCount, world.time.toFixed(6), p.id, p.pos.x, p.pos.y, p.pos.z,
-          p.vel.x, p.vel.y, p.vel.z, E, E - p.e0, p.crossings].join(','));
+        lines.push(
+          [
+            world.stepCount,
+            world.time.toFixed(6),
+            p.id,
+            p.pos.x,
+            p.pos.y,
+            p.pos.z,
+            p.vel.x,
+            p.vel.y,
+            p.vel.z,
+            E,
+            E - p.e0,
+            p.crossings,
+          ].join(',')
+        );
       }
     }
-    if (s < steps) { emitter?.step(world); world.step(); }
+    if (s < steps) {
+      emitter?.step(world);
+      world.step();
+    }
   }
-  if (out) { fs.writeFileSync(out, lines.join('\n') + '\n'); console.log(`wrote ${lines.length - 1} rows to ${out}`); }
-  else process.stdout.write(lines.join('\n') + '\n');
+  if (out) {
+    fs.writeFileSync(out, lines.join('\n') + '\n');
+    console.log(`wrote ${lines.length - 1} rows to ${out}`);
+  } else process.stdout.write(lines.join('\n') + '\n');
 }

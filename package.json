@@ -7,7 +7,7 @@
   "scripts": {
     "test": "node --test",
     "serve": "npx http-server . -c-1",
-     "tabulate": "node tools/tabulate.js",
+    "tabulate": "node tools/tabulate.js",
     "scenario": "node test/run-scenario.js"
   },
   "engines": {

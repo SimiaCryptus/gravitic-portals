@@ -14,10 +14,17 @@ test('isolated disk capacitance ≈ 8ε₀R', () => {
 });
 
 test('two close disks approach the parallel-plate field V/h', () => {
-  const h = 0.2, V0 = 0.5;
+  const h = 0.2,
+    V0 = 0.5;
   const a = makePortal({ id: 1, center: [0, 0, 0], normal: [0, 1, 0], radius: 1 });
   const b = makePortal({ id: 2, center: [0, h, 0], normal: [0, -1, 0], radius: 1 });
-  const sol = solveDisks([{ portal: a, value: () => V0 }, { portal: b, value: () => -V0 }], { rings: 16, sectors: 24 });
+  const sol = solveDisks(
+    [
+      { portal: a, value: () => V0 },
+      { portal: b, value: () => -V0 },
+    ],
+    { rings: 16, sectors: 24 }
+  );
   const e = sol.field({ x: 0, y: h / 2, z: 0 });
   const expected = (2 * V0) / h;
   const rel = Math.abs(e.y - expected) / expected;

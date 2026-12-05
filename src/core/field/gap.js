@@ -20,7 +20,17 @@ export function buildGap(pair, c) {
   const coax = smoothstep(c.coaxLo, c.coaxHi, ca) * smoothstep(c.coaxLo, c.coaxHi, cb);
   const Rm = 0.5 * (a.radius + b.radius);
   const hFade = 1 - smoothstep(c.gapFadeLo, c.gapFadeHi, h / Rm);
-  return { a, b, axis, h, Ra: a.radius, Rb: b.radius, Va: pair.dPhi / 2, Vb: -pair.dPhi / 2, strength: coax * hFade };
+  return {
+    a,
+    b,
+    axis,
+    h,
+    Ra: a.radius,
+    Rb: b.radius,
+    Va: pair.dPhi / 2,
+    Vb: -pair.dPhi / 2,
+    strength: coax * hFade,
+  };
 }
 
 export function gapWeight(g, x, c) {

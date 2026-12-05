@@ -1,6 +1,6 @@
 # Gravitic Portals
 
-*What if a portal were not a shortcut through space, but a rule about gravity itself?*
+_What if a portal were not a shortcut through space, but a rule about gravity itself?_
 
 This is a math-and-physics explorer. It lets you place pairs of circular portals in a room and watch how gravity reshapes itself around them. It is the non-gamified version of the idea: there are no levels, scores or enemies. There is only the field, and you are free to poke at it.
 
@@ -33,11 +33,13 @@ The tool therefore leans on well-understood behaviour:
 The interface is a 3D view you can orbit around, with a control panel at the side.
 
 **In the scene**
+
 - Translucent portal disks with a glowing rim.
 - Optional views of the field: arrows coloured by strength, a movable slice showing a heat map of the potential or the total gravity, and streamlines flowing around the rims.
 - A swarm of small test particles that fall through the field and pass through the portals, so you can see where gravity actually sends things.
 
 **In the panel**
+
 - Drag portals, rotate them, and change their radius.
 - Presets: floor-to-ceiling, wall-to-wall, a 45° tilt, and unequal radii.
 - Switches to show or hide each part of the field (the gap, the rim and the far field).

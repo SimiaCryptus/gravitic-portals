@@ -8,7 +8,10 @@ const primaryCache = new Map();
 export function primaryLayout(o) {
   const key = `${o.rings}/${o.sectors}/${o.sub}/${o.epsRel}`;
   let L = primaryCache.get(key);
-  if (!L) { L = diskLayout(PRIMARY_FRAME, o); primaryCache.set(key, L); }
+  if (!L) {
+    L = diskLayout(PRIMARY_FRAME, o);
+    primaryCache.set(key, L);
+  }
   return L;
 }
 

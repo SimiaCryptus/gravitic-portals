@@ -36,26 +36,26 @@ const app = {
   world: null,
   emitter: null,
   paused: false,
-   fieldSource: 'runtime',
-   table: null,
+  fieldSource: 'runtime',
+  table: null,
   reference: null,
   referenceVersion: -1,
   vizVersion: -1,
   vizDirty: true,
   viz: { arrows: true, slice: true, sliceMode: 'geff', sliceOffset: 0, streams: true },
-   terms: { disks: true, gap: true },
+  terms: { disks: true, gap: true },
 };
 
 function loadPreset(name) {
   app.presetName = name;
   const level = structuredClone(PRESETS[name]);
-   const { world, emitter } = createWorldFromLevel(level, { terms: app.terms, table: app.table });
+  const { world, emitter } = createWorldFromLevel(level, { terms: app.terms, table: app.table });
   app.world = world;
-   app.emitter = emitter ?? createEmitter({ mode: 'fountain' });
+  app.emitter = emitter ?? createEmitter({ mode: 'fountain' });
   app.referenceVersion = -1;
   app.vizDirty = true;
   hud.setPortals(world.fieldSystem.portals);
-   hud.setEmitter(app.emitter);
+  hud.setEmitter(app.emitter);
 }
 
 function currentSampler() {
@@ -83,30 +83,48 @@ function currentSampler() {
 const hud = createHud(document.getElementById('hud'), app, {
   presets: PRESETS,
   onPreset: (name) => loadPreset(name),
-  onFieldSource: (s) => { app.fieldSource = s; app.vizDirty = true; },
-  onTerms: (t) => { Object.assign(app.terms, t); app.world.fieldSystem.setTerms(t); },
-  onViz: (v) => { Object.assign(app.viz, v); app.vizDirty = true; },
+  onFieldSource: (s) => {
+    app.fieldSource = s;
+    app.vizDirty = true;
+  },
+  onTerms: (t) => {
+    Object.assign(app.terms, t);
+    app.world.fieldSystem.setTerms(t);
+  },
+  onViz: (v) => {
+    Object.assign(app.viz, v);
+    app.vizDirty = true;
+  },
   onPortalEdit: (id, e) => {
     const normal = normalFromYawPitch(e.yaw, e.pitch);
-    app.world.fieldSystem.updatePortal(id, { center: e.center, normal, up: defaultUp(normal), radius: e.radius });
+    app.world.fieldSystem.updatePortal(id, {
+      center: e.center,
+      normal,
+      up: defaultUp(normal),
+      radius: e.radius,
+    });
   },
-   onEmitterMode: (m) => { app.emitter.setMode(m); hud.setEmitter(app.emitter); },
-   onBurst: () => app.emitter.burst(app.world, 100),
+  onEmitterMode: (m) => {
+    app.emitter.setMode(m);
+    hud.setEmitter(app.emitter);
+  },
+  onBurst: () => app.emitter.burst(app.world, 100),
   onClear: () => app.world.clearParticles(),
-  onTogglePause: () => { app.paused = !app.paused; },
+  onTogglePause: () => {
+    app.paused = !app.paused;
+  },
 });
 
 loadPreset(app.presetName);
 // Batch-generated field table (npm run tabulate). Without it, pairs are solved directly.
 fetch('./assets/field-table.bin')
-   .then((r) => (r.ok ? r.arrayBuffer() : null))
-   .then((buf) => {
-     if (!buf) return;
-     app.table = decodeTable(buf);
-     app.world.fieldSystem.setTable(app.table);
-   })
-   .catch((e) => console.warn('field table unavailable, using direct solves', e));
-
+  .then((r) => (r.ok ? r.arrayBuffer() : null))
+  .then((buf) => {
+    if (!buf) return;
+    app.table = decodeTable(buf);
+    app.world.fieldSystem.setTable(app.table);
+  })
+  .catch((e) => console.warn('field table unavailable, using direct solves', e));
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -149,7 +167,8 @@ function frame(now) {
   particlesView.update(world, app.paused ? 1 : acc / world.dt);
 
   if (frameNo++ % 30 === 0) {
-    let maxGain = -Infinity, crossings = 0;
+    let maxGain = -Infinity,
+      crossings = 0;
     const sample = world.particles.slice(0, 60);
     for (const p of sample) {
       maxGain = Math.max(maxGain, world.energy(p) - p.e0);
@@ -160,14 +179,16 @@ function frame(now) {
     let center = '';
     if (pair) {
       const mid = V.lerp(pair.a.center, pair.b.center, 0.5);
-       const inf = fs.model.info[0];
-       const src = inf ? `field: ${inf.source}  d=${inf.params.d.toFixed(2)} θ=${(inf.params.theta * 57.3).toFixed(0)}°` : 'field: off';
-       center = `|g_eff| @ pair midpoint: ${V.length(fs.geff(mid)).toFixed(3)} m/s²\nΔΦ: ${pair.dPhi.toFixed(2)}  λ: ${pair.lambda.toFixed(2)}\n${src}`;
+      const inf = fs.model.info[0];
+      const src = inf
+        ? `field: ${inf.source}  d=${inf.params.d.toFixed(2)} θ=${(inf.params.theta * 57.3).toFixed(0)}°`
+        : 'field: off';
+      center = `|g_eff| @ pair midpoint: ${V.length(fs.geff(mid)).toFixed(3)} m/s²\nΔΦ: ${pair.dPhi.toFixed(2)}  λ: ${pair.lambda.toFixed(2)}\n${src}`;
     }
     hud.setStats(
       `fps ${fps.toFixed(0)}  t=${world.time.toFixed(1)}s\n` +
-      `particles ${world.particles.length}  crossings ${crossings}\n` +
-      `max ΔE (sample) ${sample.length ? maxGain.toFixed(4) : '—'}\n${center}`,
+        `particles ${world.particles.length}  crossings ${crossings}\n` +
+        `max ΔE (sample) ${sample.length ? maxGain.toFixed(4) : '—'}\n${center}`
     );
   }
 

@@ -26,9 +26,11 @@ export function samplePoints(rng, center, half, count, accept = () => true) {
 
 /** sqrt(Σ|Ea−Eb|² / Σ|Eb|²) */
 export function relativeRmsError(fieldA, fieldB, points) {
-  let num = 0, den = 0;
+  let num = 0,
+    den = 0;
   for (const p of points) {
-    const a = fieldA(p), b = fieldB(p);
+    const a = fieldA(p),
+      b = fieldB(p);
     num += V.lengthSq(V.sub(a, b));
     den += V.lengthSq(b);
   }

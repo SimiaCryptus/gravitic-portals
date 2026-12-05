@@ -6,29 +6,33 @@ const H = 2;
 const DPHI = G * H;
 
 function run(world, p, steps) {
-   let maxDev = 0, maxGain = -Infinity, maxFieldDev = 0;
+  let maxDev = 0,
+    maxGain = -Infinity,
+    maxFieldDev = 0;
   for (let i = 0; i < steps && p.alive; i++) {
     world.step();
     if (!p.alive) break;
     const dE = world.energy(p) - p.e0;
     maxDev = Math.max(maxDev, Math.abs(dE));
     maxGain = Math.max(maxGain, dE);
-     // Seam jumps are exactly −mismatch; adding seamError back isolates the field itself.
-     maxFieldDev = Math.max(maxFieldDev, Math.abs(dE + p.seamError));
+    // Seam jumps are exactly −mismatch; adding seamError back isolates the field itself.
+    maxFieldDev = Math.max(maxFieldDev, Math.abs(dE + p.seamError));
   }
-   return { maxDev, maxGain, maxFieldDev };
+  return { maxDev, maxGain, maxFieldDev };
 }
 
 test('floor/ceiling loop, 10⁴ steps, no seam correction: field conserves; seam BC error small', () => {
   const world = makeWorld(floorCeilingPortals(H, 1), { energyCorrection: false });
   const p = world.addParticle([0.1, 1, 0.05], [0, -1, 0]);
-   const { maxDev, maxFieldDev } = run(world, p, 10_000);
+  const { maxDev, maxFieldDev } = run(world, p, 10_000);
   assert.ok(p.alive);
   assert.ok(p.crossings >= 30, `crossings ${p.crossings}`);
-   const perCrossing = Math.abs(p.seamError) / p.crossings;
-   console.log(`max |ΔE| ${maxDev.toFixed(5)}, field-only ${maxFieldDev.toFixed(5)}, seam mismatch/crossing ${perCrossing.toExponential(2)}`);
-   assert.ok(maxFieldDev < 1e-3 * DPHI, `field-only |ΔE| ${maxFieldDev}`);
-   assert.ok(perCrossing < 0.01 * DPHI, `seam mismatch per crossing ${perCrossing}`);
+  const perCrossing = Math.abs(p.seamError) / p.crossings;
+  console.log(
+    `max |ΔE| ${maxDev.toFixed(5)}, field-only ${maxFieldDev.toFixed(5)}, seam mismatch/crossing ${perCrossing.toExponential(2)}`
+  );
+  assert.ok(maxFieldDev < 1e-3 * DPHI, `field-only |ΔE| ${maxFieldDev}`);
+  assert.ok(perCrossing < 0.01 * DPHI, `seam mismatch per crossing ${perCrossing}`);
 });
 
 test('rim-zone loop with seam correction: never gains energy', () => {
@@ -41,7 +45,8 @@ test('rim-zone loop with seam correction: never gains energy', () => {
 
 test('naive portal (no CF, no correction) shows the free-energy loop', () => {
   const world = makeWorld(floorCeilingPortals(H, 1), {
-    energyCorrection: false, terms: { disks: false, gap: false },
+    energyCorrection: false,
+    terms: { disks: false, gap: false },
   });
   const p = world.addParticle([0.1, 1, 0.05], [0, -1, 0]);
   for (let i = 0; i < 600; i++) world.step();

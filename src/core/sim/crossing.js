@@ -31,8 +31,19 @@ export function findCrossing(x0, x1, entries, excludeId = null) {
  * With energyCorrection, speed is adjusted so ½v² + Φ is continuous — the approximate
  * model can then only ever *remove* energy at a seam, never create it.
  */
-export function crossPortals(x0, x1, vel, entries, { potential = null, energyCorrection = false, maxHops = 4 } = {}) {
-  let a = x0, b = x1, v = vel, count = 0, seamError = 0, exclude = null;
+export function crossPortals(
+  x0,
+  x1,
+  vel,
+  entries,
+  { potential = null, energyCorrection = false, maxHops = 4 } = {}
+) {
+  let a = x0,
+    b = x1,
+    v = vel,
+    count = 0,
+    seamError = 0,
+    exclude = null;
   for (let hop = 0; hop < maxHops; hop++) {
     const c = findCrossing(a, b, entries, exclude);
     if (!c) break;
@@ -46,7 +57,8 @@ export function crossPortals(x0, x1, vel, entries, { potential = null, energyCor
       if (energyCorrection) {
         const sp2 = V.lengthSq(vOut);
         const target = sp2 + 2 * mismatch;
-        if (sp2 > 0) vOut = target > 0 ? V.scale(vOut, Math.sqrt(target / sp2)) : { x: 0, y: 0, z: 0 };
+        if (sp2 > 0)
+          vOut = target > 0 ? V.scale(vOut, Math.sqrt(target / sp2)) : { x: 0, y: 0, z: 0 };
       }
     }
     a = exitPoint;

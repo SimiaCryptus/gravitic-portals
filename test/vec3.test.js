@@ -13,8 +13,12 @@ test('normalize gives unit length and handles zero', () => {
 });
 
 test('lerp and addScaled', () => {
-  assert.ok(V.approxEqual(V.lerp({ x: 0, y: 0, z: 0 }, { x: 2, y: 4, z: 6 }, 0.5), { x: 1, y: 2, z: 3 }));
-  assert.ok(V.approxEqual(V.addScaled({ x: 1, y: 1, z: 1 }, { x: 1, y: 0, z: 0 }, 2), { x: 3, y: 1, z: 1 }));
+  assert.ok(
+    V.approxEqual(V.lerp({ x: 0, y: 0, z: 0 }, { x: 2, y: 4, z: 6 }, 0.5), { x: 1, y: 2, z: 3 })
+  );
+  assert.ok(
+    V.approxEqual(V.addScaled({ x: 1, y: 1, z: 1 }, { x: 1, y: 0, z: 0 }, 2), { x: 3, y: 1, z: 1 })
+  );
 });
 
 test('quat: +90° about y maps z to x', () => {

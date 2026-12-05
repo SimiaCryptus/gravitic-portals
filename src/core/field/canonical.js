@@ -24,7 +24,10 @@ export const PRIMARY_FRAME = Object.freeze({
 /** Canonical secondary geometry. The in-plane frame (up = −∂n/∂θ) is smooth in (θ, φ). */
 export function geometryFromParams({ d, psi, theta, phi, lambda }) {
   const B = { x: d * Math.sin(psi), y: 0, z: d * Math.cos(psi) };
-  const st = Math.sin(theta), ct = Math.cos(theta), sp = Math.sin(phi), cp = Math.cos(phi);
+  const st = Math.sin(theta),
+    ct = Math.cos(theta),
+    sp = Math.sin(phi),
+    cp = Math.cos(phi);
   const normal = { x: st * cp, y: ct, z: st * sp };
   const up = { x: -ct * cp, y: st, z: -ct * sp };
   const right = V.cross(up, normal);
@@ -35,8 +38,16 @@ export function geometryFromParams({ d, psi, theta, phi, lambda }) {
 export function modeRow(onPrimary, c, B, out, i) {
   const o = i * MODES;
   for (let m = 0; m < MODES; m++) out[o + m] = 0;
-  if (onPrimary) { out[o] = 1; out[o + 1] = c.x; out[o + 2] = c.y; }
-  else { out[o + 3] = 1; out[o + 4] = c.x - B.x; out[o + 5] = c.y - B.y; out[o + 6] = c.z - B.z; }
+  if (onPrimary) {
+    out[o] = 1;
+    out[o + 1] = c.x;
+    out[o + 2] = c.y;
+  } else {
+    out[o + 3] = 1;
+    out[o + 4] = c.x - B.x;
+    out[o + 5] = c.y - B.y;
+    out[o + 6] = c.z - B.z;
+  }
 }
 
 export function canonicalize(pair, background) {
@@ -55,8 +66,11 @@ export function canonicalize(pair, background) {
   const e1 = V.length(inPlane) > 1e-9 * R ? V.normalize(inPlane) : P.right;
   let e2 = V.cross(e3, e1);
   if (V.dot(S.normal, e2) < 0) e2 = V.negate(e2); // mirror ⇒ θ ≤ π/2
-  const nx = V.dot(S.normal, e1), ny = V.dot(S.normal, e2), nz = V.dot(S.normal, e3);
-  const Bx = V.dot(D, e1) / R, Bz = V.dot(D, e3) / R;
+  const nx = V.dot(S.normal, e1),
+    ny = V.dot(S.normal, e2),
+    nz = V.dot(S.normal, e3);
+  const Bx = V.dot(D, e1) / R,
+    Bz = V.dot(D, e3) / R;
   const params = {
     d: Math.hypot(Bx, Bz),
     psi: Math.atan2(Bx, Bz),
@@ -84,6 +98,6 @@ export function modeCoefficients(cz, B) {
     s0,
     vS(toWorld({ x: B.x + 1, y: B.y, z: B.z })) - s0,
     vS(toWorld({ x: B.x, y: B.y + 1, z: B.z })) - s0,
-    vS(toWorld({ x: B.x, y: B.y, z: B.z + 1 })) - s0,
+    vS(toWorld({ x: B.x, y: B.y, z: B.z + 1 })) - s0
   );
 }

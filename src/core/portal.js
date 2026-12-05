@@ -58,7 +58,8 @@ export function dirFromLocal(p, l) {
 
 /** Degrees → unit normal. pitch=+90 points up (+Y). */
 export function normalFromYawPitch(yawDeg, pitchDeg) {
-  const y = (yawDeg * Math.PI) / 180, p = (pitchDeg * Math.PI) / 180;
+  const y = (yawDeg * Math.PI) / 180,
+    p = (pitchDeg * Math.PI) / 180;
   return { x: Math.cos(p) * Math.sin(y), y: Math.sin(p), z: Math.cos(p) * Math.cos(y) };
 }
 

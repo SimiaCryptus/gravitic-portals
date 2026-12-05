@@ -30,7 +30,10 @@ export function diskLayout(frame, o) {
   pts.push({ p: { ...frame.center }, w: Math.PI * rc0 * rc0, e2: (o.epsRel * rc0) ** 2, panel: 0 });
   const dth = (2 * Math.PI) / o.sectors;
   for (let i = 1; i < o.rings; i++) {
-    const r0 = rr(i), r1 = rr(i + 1), dr = r1 - r0, rc = 0.5 * (r0 + r1);
+    const r0 = rr(i),
+      r1 = rr(i + 1),
+      dr = r1 - r0,
+      rc = 0.5 * (r0 + r1);
     const area = rc * dr * dth;
     const eps = o.epsRel * Math.max(dr, (rc * dth) / o.sub);
     for (let j = 0; j < o.sectors; j++) {
@@ -67,7 +70,9 @@ export function kernelSystem(layouts) {
     const c = coll[i];
     const row = i * n;
     for (const s of pts) {
-      const dx = c.x - s.p.x, dy = c.y - s.p.y, dz = c.z - s.p.z;
+      const dx = c.x - s.p.x,
+        dy = c.y - s.p.y,
+        dz = c.z - s.p.z;
       A[row + s.panel] += (s.w * INV4PI) / Math.sqrt(dx * dx + dy * dy + dz * dz + s.e2);
     }
   }

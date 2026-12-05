@@ -7,7 +7,10 @@ function runPreset(name, steps, seed) {
   const level = structuredClone(PRESETS[name]);
   if (seed != null) level.emitter.seed = seed;
   const { world, emitter } = createWorldFromLevel(level);
-  for (let i = 0; i < steps; i++) { emitter.step(world); world.step(); }
+  for (let i = 0; i < steps; i++) {
+    emitter.step(world);
+    world.step();
+  }
   return world.dump();
 }
 

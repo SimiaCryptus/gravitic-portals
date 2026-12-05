@@ -11,7 +11,7 @@ This document keeps the useful core of that design:
 - the field is precomputed;
 - there is still a uniform ambient gravity g₀ (the station's "default down"), and the plates sit inside it.
 
-It drops the portals. Instead, the level itself is the instrument. Designers choose which surfaces are **gravitic plates** and what **potential** each plate holds. The game then solves for the **corrective field** that, added to the ambient field, makes every active plate an equipotential surface of the *total* gravity.
+It drops the portals. Instead, the level itself is the instrument. Designers choose which surfaces are **gravitic plates** and what **potential** each plate holds. The game then solves for the **corrective field** that, added to the ambient field, makes every active plate an equipotential surface of the _total_ gravity.
 
 Working title: **Equipotential**.
 
@@ -47,9 +47,9 @@ Guiding design rule: **the walls are the controls. The field is the level. Every
 
 Gravity is defined by a scalar potential Φ(x), with g(x) = −∇Φ(x). The total potential has two parts:
 
-Φ(x) = Φ₀(x) + Φ_c(x),  with Φ₀(x) = −g₀ · x
+Φ(x) = Φ₀(x) + Φ_c(x), with Φ₀(x) = −g₀ · x
 
-- **Φ₀** is the uniform ambient field. It is trivially harmonic, but it is *not* constant on the plates and it *does* push flux into the walls.
+- **Φ₀** is the uniform ambient field. It is trivially harmonic, but it is _not_ constant on the plates and it _does_ push flux into the walls.
 - **Φ_c** is the **corrective field**. It is the harmonic field that makes the total Φ satisfy the boundary conditions below. Without it, a "floor plate" tilted relative to g₀ would not be an equipotential, and objects would slide along it.
 
 In the playable volume, both parts, and therefore Φ, obey Laplace's equation, ∇²Φ = 0. There are no mass sources. Players and objects are test particles and do not create gravity themselves.
@@ -58,12 +58,12 @@ In the playable volume, both parts, and therefore Φ, obey Laplace's equation, �
 
 Every solid face in a level has one of the following roles. The conditions apply to the **total** field. The column on the right gives what the solver actually imposes on Φ_c.
 
-| Face role | Condition on Φ | Condition on Φ_c | Meaning for the player |
-|---|---|---|---|
-| **Plate** (energised) | Dirichlet: Φ = V_i | Φ_c = V_i + g₀ · x | Active surface and a true equipotential. Objects are pulled toward low-potential plates and pushed away from high ones. |
-| **Insulator** (default, or a de-energised plate) | Neumann: ∂Φ/∂n = 0 | ∂Φ_c/∂n = g₀ · n | Inert wall. Field lines run along it, never into it. |
-| **Ground** | Dirichlet: Φ = 0 | Φ_c = g₀ · x | A fixed reference plate. |
-| **Floating plate** | Unknown constant Φ, fixed total "charge" Q | Unknown constant minus Φ₀ | A conductor that settles to whatever potential its neighbours impose. This is an advanced mechanic (§4.5). |
+| Face role                                        | Condition on Φ                             | Condition on Φ_c          | Meaning for the player                                                                                                  |
+| ------------------------------------------------ | ------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Plate** (energised)                            | Dirichlet: Φ = V_i                         | Φ_c = V_i + g₀ · x        | Active surface and a true equipotential. Objects are pulled toward low-potential plates and pushed away from high ones. |
+| **Insulator** (default, or a de-energised plate) | Neumann: ∂Φ/∂n = 0                         | ∂Φ_c/∂n = g₀ · n          | Inert wall. Field lines run along it, never into it.                                                                    |
+| **Ground**                                       | Dirichlet: Φ = 0                           | Φ_c = g₀ · x              | A fixed reference plate.                                                                                                |
+| **Floating plate**                               | Unknown constant Φ, fixed total "charge" Q | Unknown constant minus Φ₀ | A conductor that settles to whatever potential its neighbours impose. This is an advanced mechanic (§4.5).              |
 
 Open level boundaries, such as sky or a void, use either a far-field ground or Neumann. This is a per-level choice.
 
@@ -72,23 +72,23 @@ Open level boundaries, such as sky or a void, use either a far-field ground or N
 ### 2.3 Why this is safe
 
 - **Conservative.** Gravity is the gradient of a single-valued Φ. No closed loop can gain energy while the plate potentials stay fixed.
-- **Explicit energy sources.** Energy can enter the system only when a potential *changes*. That is a deliberate, visible event, such as a switch flip or a timed cycle. It is never a geometry glitch.
+- **Explicit energy sources.** Energy can enter the system only when a potential _changes_. That is a deliberate, visible event, such as a switch flip or a timed cycle. It is never a geometry glitch.
 - **Deterministic.** Φ is a pure function of the level geometry and the plate potentials. Every client computes the same field.
 
 ### 2.4 Configurations: why the corrective field is solved per switch state
 
-The corrective field is a property of the whole room, not of any one plate. Each plate's correction must cancel the ambient field *and* the fields produced by every other active plate and its correction. When a switch energises or isolates a plate, that face changes from Dirichlet to Neumann or back. That changes the operator itself, so every other plate's correction changes too. Corrections for separate subsystems therefore cannot be computed independently and summed.
+The corrective field is a property of the whole room, not of any one plate. Each plate's correction must cancel the ambient field _and_ the fields produced by every other active plate and its correction. When a switch energises or isolates a plate, that face changes from Dirichlet to Neumann or back. That changes the operator itself, so every other plate's correction changes too. Corrections for separate subsystems therefore cannot be computed independently and summed.
 
 We therefore define a **configuration** k as one assignment of boundary roles to all faces, that is, one combination of switch states. For each configuration we bake the full corrective field Φ_c^k with one linear solve.
 
 Design assumption: **few switches.** A level with n binary switches has at most 2ⁿ configurations, which is acceptable for n ≲ 5 (32 bakes). Designers can also declare unreachable combinations to prune the set.
 
-Within a single configuration, the boundary *types* are fixed, so linearity still applies to the boundary *values*:
+Within a single configuration, the boundary _types_ are fixed, so linearity still applies to the boundary _values_:
 
 Φ^k(x) = Φ₀(x) + C^k(x) + Σ_{i ∈ active(k)} V_i · B_i^k(x)
 
 - **C^k** corrects the ambient field. It is the harmonic field with every active plate at 0 relative to Φ₀ (that is, C^k = g₀ · x on active plates) and C^k satisfying ∂C^k/∂n = g₀ · n on insulators.
-- **B_i^k** is plate i's basis field *in configuration k*. Plate i is held at 1, all other Dirichlet faces at 0, and insulators are homogeneous Neumann.
+- **B_i^k** is plate i's basis field _in configuration k_. Plate i is held at 1, all other Dirichlet faces at 0, and insulators are homogeneous Neumann.
 
 Consequences:
 
@@ -129,8 +129,8 @@ Consequences:
 - Example: a 40 × 20 × 40 m room at 0.25 m cells is 2 × 10⁶ cells. That is 4 MB per stored field.
 - Total size is roughly Σ_k (1 + active plates in k) × 4 MB, so configurations dominate. Unvarying plates can be folded into C^k: if a plate's V never changes in configuration k, its contribution is baked into C^k instead of stored as a separate B_i^k.
   - store only the active air cells, using sparse bricks;
-   - compress per chunk;
-   - deduplicate bricks that are identical across configurations, which is common far from the switched plate.
+  - compress per chunk;
+  - deduplicate bricks that are identical across configurations, which is common far from the switched plate.
 - The typical budget per level is 8–24 plates and ≤ 5 boundary-changing switches.
 
 ---
@@ -141,21 +141,21 @@ Consequences:
 
 - A plate at low potential acts like a "floor": things fall toward it.
 - A plate at high potential acts like a "ceiling": things fall away from it.
-- Field strength depends on the potential *difference* between plates and their *distance* apart. Close plates with a large difference give strong gravity. Far plates with a small difference give a gentle drift.
+- Field strength depends on the potential _difference_ between plates and their _distance_ apart. Close plates with a large difference give strong gravity. Far plates with a small difference give a gentle drift.
 
 ### 4.2 Switches and potential sources
 
-| Device | Effect |
-|---|---|
-| **Toggle switch** | Energises or isolates a plate, switching its face between Dirichlet and Neumann. This selects a new configuration and triggers a cross-fade (§2.4). |
-| **Selector** | Sets a plate to V_a or V_b without changing its role. This stays within the current configuration. |
-| **Dial** | Sets a continuous V in a range. The plate eases to it at a fixed slew rate. |
-| **Pressure pad** | Sets V while weighted. Crates can hold it down. |
-| **Timer / oscillator** | Cycles V. Because the field changes over time, this is the game's only energy pump (§4.6). |
-| **Link cable** | Ties two plates to the same V. A designer or a player can place it. |
-| **Breaker** | A latching toggle, typically for a whole wall section. It is also a configuration change. |
+| Device                 | Effect                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Toggle switch**      | Energises or isolates a plate, switching its face between Dirichlet and Neumann. This selects a new configuration and triggers a cross-fade (§2.4). |
+| **Selector**           | Sets a plate to V_a or V_b without changing its role. This stays within the current configuration.                                                  |
+| **Dial**               | Sets a continuous V in a range. The plate eases to it at a fixed slew rate.                                                                         |
+| **Pressure pad**       | Sets V while weighted. Crates can hold it down.                                                                                                     |
+| **Timer / oscillator** | Cycles V. Because the field changes over time, this is the game's only energy pump (§4.6).                                                          |
+| **Link cable**         | Ties two plates to the same V. A designer or a player can place it.                                                                                 |
+| **Breaker**            | A latching toggle, typically for a whole wall section. It is also a configuration change.                                                           |
 
-Toggles and breakers change the boundary *type*. Every other plate's corrective field depends on that type, so each combination needs its own bake. Levels should keep the total number of toggles and breakers small (≤ 5). Selectors, dials, pads, timers and cables are cheap, because they only change weights within a configuration.
+Toggles and breakers change the boundary _type_. Every other plate's corrective field depends on that type, so each combination needs its own bake. Levels should keep the total number of toggles and breakers small (≤ 5). Selectors, dials, pads, timers and cables are cheap, because they only change weights within a configuration.
 
 ### 4.3 Emergent configurations (the designer's vocabulary)
 
@@ -235,8 +235,8 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 - `src/core/grid/` – voxel grid, cell classification, face roles.
 - `src/core/field/`:
 - `src/core/solve/` – Laplacian assembly, ambient-correction boundary data, multigrid-preconditioned CG, configuration enumeration, per-configuration bake (C^k, B_i^k), capacitance matrices. Used only at bake time and in tests.
-   - `configSet.js` – loads per-configuration bricks and maps switch states to configurations;
-   - `combine.js` – C^k + Σ V_i B_i^k into a working grid, with incremental updates on V changes and cross-fades between configurations;
+  - `configSet.js` – loads per-configuration bricks and maps switch states to configurations;
+  - `combine.js` – C^k + Σ V_i B_i^k into a working grid, with incremental updates on V changes and cross-fades between configurations;
   - `sample.js` – trilinear Φ and analytic gradient.
 - `src/core/devices/` – switches, dials, pads, timers, cables, breakers, floating-plate solve.
 - `src/core/sim/` – particles, rigid bodies, player controller, integrator (reused from portals).
@@ -247,6 +247,7 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 ### 6.2 Phase 1 – Solver and headless field (2–3 weeks)
 
 **Build:**
+
 - grid classification;
 - face roles;
 - the CG/multigrid solver;
@@ -254,6 +255,7 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 - the particle integrator.
 
 **Tests:**
+
 - Superposition: the combined field matches a direct solve for random V vectors, to solver tolerance.
 - Conservation: particle loops with fixed V show no energy drift beyond integrator tolerance over 10⁵ steps.
 - Curl-free: closed-loop line integrals of the sampled g are ≈ 0.
@@ -265,12 +267,14 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 ### 6.3 Phase 2 – Devices and time variation (2 weeks)
 
 **Build:**
+
 - switch, dial, pad, timer and cable devices, with slew-rate easing;
 - incremental combine, adding only ΔV_i · B_i for changed plates;
 - a work-accounting ledger;
 - the floating-plate solve via the capacitance matrix.
 
 **Tests:**
+
 - Energy changes equal the logged device work.
 - Floating-plate potentials match a direct solve with that plate as an unknown.
 - Combine is incremental and equals a full recombine.
@@ -278,6 +282,7 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 ### 6.4 Phase 3 – Rendering and the player (3 weeks)
 
 **Build:**
+
 - plate shader;
 - surface contours;
 - field dust;
@@ -290,6 +295,7 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 ### 6.5 Phase 4 – Editor (3 weeks)
 
 **Build:**
+
 - face painting for plate, insulator and ground roles;
 - device placement and wiring;
 - field probe preview;
@@ -298,6 +304,7 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 - export of replay tests.
 
 **Diagnostics:**
+
 - hazard heatmaps where |g| exceeds the injury threshold on walkable faces;
 - warnings for an ill-posed region;
 - a bake size, plate budget and configuration-count meter.
@@ -315,10 +322,10 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 
 - **Memory per plate.** Many plates in large rooms inflate bake size. Mitigations:
 - **Configuration explosion.** Bake count is 2ⁿ in the number of toggles and breakers. Mitigations:
-   - keep switch counts low;
-   - prune unreachable combinations;
-   - split rooms with insulated doorways so that each room enumerates only its own switches;
-   - warm-start bakes and deduplicate bricks across configurations.
+  - keep switch counts low;
+  - prune unreachable combinations;
+  - split rooms with insulated doorways so that each room enumerates only its own switches;
+  - warm-start bakes and deduplicate bricks across configurations.
   - sparse bricks;
   - lower resolution far from plates;
   - per-room solves joined by insulated doorways.
@@ -327,11 +334,11 @@ The project reuses the foundations from `plan.md` §0: ES modules, three.js only
 - **Readability.** Players must be able to predict the field. Playtest early with the field probe on, then gradually withhold it.
 - **Motion sickness.** Rapid changes to "down" can cause discomfort. Rate limits, snap-on-landing and a fixed-horizon option are required.
 - **Cross-engine determinism.** The runtime uses only +, −, × and sqrt, which are bit-exact under IEEE. Avoid transcendental functions in the core simulation.
-- Ambient-field corrections enter as boundary data. Plates take the value g₀ · x evaluated at the face centre, and insulators take a ghost value offset by h (g₀ · n), so that the *total* normal flux is zero.
+- Ambient-field corrections enter as boundary data. Plates take the value g₀ · x evaluated at the face centre, and insulators take a ghost value offset by h (g₀ · n), so that the _total_ normal flux is zero.
 - Solve with multigrid-preconditioned conjugate gradient:
-   - Each configuration has its own matrix, because its Dirichlet/Neumann split differs. The hierarchy is built once per configuration.
-   - Within a configuration, the solves for C^k and each B_i^k share that hierarchy.
-   - Warm-start each configuration from a neighbouring one (one switch different). This usually cuts iterations substantially.
+  - Each configuration has its own matrix, because its Dirichlet/Neumann split differs. The hierarchy is built once per configuration.
+  - Within a configuration, the solves for C^k and each B_i^k share that hierarchy.
+  - Warm-start each configuration from a neighbouring one (one switch different). This usually cuts iterations substantially.
 - For each configuration k, precompute from its basis fields the **capacitance matrix** C_ij^k (the charge on plate i per unit potential on plate j). Also precompute the charge induced on each plate by the ambient correction C^k.
 - At runtime, the floating potentials come from a tiny linear solve using the current configuration's matrix, with size equal to the number of floating plates.
 - `tools/bake.js` – CLI. Reads level JSON, enumerates reachable configurations, and writes per-configuration bricks plus capacitance matrices.

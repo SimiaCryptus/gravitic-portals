@@ -6,7 +6,8 @@ import { DEFAULT_LAYOUT, panelCount } from './panels.js';
 import { MODES } from './canonical.js';
 import { solveModes } from './solve.js';
 
-const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => (n === 1 ? a : a + ((b - a) * i) / (n - 1)));
+const linspace = (a, b, n) =>
+  Array.from({ length: n }, (_, i) => (n === 1 ? a : a + ((b - a) * i) / (n - 1)));
 
 export const DEFAULT_AXES = Object.freeze({
   d: [0.5, 1, 1.5, 2, 3, 4.5, 6.5],
@@ -28,7 +29,13 @@ const MAGIC = 0x54465047;
 const phiAt = (N, k) => -Math.PI + (2 * Math.PI * k) / N;
 
 export function makeMeta({ axes = DEFAULT_AXES, layout = DEFAULT_LAYOUT } = {}) {
-  const ax = { d: [...axes.d], psi: [...axes.psi], theta: [...axes.theta], phiN: axes.phiN, lambda: [...axes.lambda] };
+  const ax = {
+    d: [...axes.d],
+    psi: [...axes.psi],
+    theta: [...axes.theta],
+    phiN: axes.phiN,
+    lambda: [...axes.lambda],
+  };
   if (ax.lambda.some((l) => l > 1 || l <= 0)) throw new Error('lambda axis must lie in (0, 1]');
   const dims = [ax.d.length, ax.psi.length, ax.theta.length, ax.phiN, ax.lambda.length];
   return {
@@ -46,16 +53,28 @@ export function configParams(meta, index) {
   const [, Np, Nt, Nf, Nl] = meta.dims;
   const ax = meta.axes;
   let r = index;
-  const il = r % Nl; r = (r - il) / Nl;
-  const iF = r % Nf; r = (r - iF) / Nf;
-  const it = r % Nt; r = (r - it) / Nt;
-  const ip = r % Np; const id = (r - ip) / Np;
-  return { d: ax.d[id], psi: ax.psi[ip], theta: ax.theta[it], phi: phiAt(Nf, iF), lambda: ax.lambda[il] };
+  const il = r % Nl;
+  r = (r - il) / Nl;
+  const iF = r % Nf;
+  r = (r - iF) / Nf;
+  const it = r % Nt;
+  r = (r - it) / Nt;
+  const ip = r % Np;
+  const id = (r - ip) / Np;
+  return {
+    d: ax.d[id],
+    psi: ax.psi[ip],
+    theta: ax.theta[it],
+    phi: phiAt(Nf, iF),
+    lambda: ax.lambda[il],
+  };
 }
 
 /** Solve and quantize configs [start, end). Pure; safe to run in worker threads. */
 export function tabulateRange(meta, start, end) {
-  const M = meta.modes, n = meta.n, count = end - start;
+  const M = meta.modes,
+    n = meta.n,
+    count = end - start;
   const scales = new Float32Array(count * M);
   const data = new Int16Array(count * M * n);
   for (let c = start; c < end; c++) {
@@ -67,7 +86,8 @@ export function tabulateRange(meta, start, end) {
       const s = max > 0 ? Math.fround(max / 32767) : 1;
       scales[k * M + m] = s;
       const base = (k * M + m) * n;
-      for (let j = 0; j < n; j++) data[base + j] = Math.max(-32767, Math.min(32767, Math.round(sigma[m * n + j] / s)));
+      for (let j = 0; j < n; j++)
+        data[base + j] = Math.max(-32767, Math.min(32767, Math.round(sigma[m * n + j] / s)));
     }
   }
   return { scales, data };
@@ -101,8 +121,10 @@ export function createTable(meta, scales, data) {
   const [, Np, Nt, Nf, Nl] = meta.dims;
   const tol = 1e-9;
   const inRange = (p) =>
-    p.d >= ax.d[0] - tol && p.d <= ax.d[ax.d.length - 1] + tol &&
-    p.lambda >= ax.lambda[0] - tol && p.lambda <= ax.lambda[ax.lambda.length - 1] + tol;
+    p.d >= ax.d[0] - tol &&
+    p.d <= ax.d[ax.d.length - 1] + tol &&
+    p.lambda >= ax.lambda[0] - tol &&
+    p.lambda <= ax.lambda[ax.lambda.length - 1] + tol;
 
   return {
     meta,
@@ -110,7 +132,13 @@ export function createTable(meta, scales, data) {
     /** Multilinear (φ periodic) interpolation of Σ_m coef_m σ_m. null if out of range. */
     interpolate(p, coef) {
       if (!inRange(p)) return null;
-      const br = [bracket(ax.d, p.d), bracket(ax.psi, p.psi), bracket(ax.theta, p.theta), bracketPhi(Nf, p.phi), bracket(ax.lambda, p.lambda)];
+      const br = [
+        bracket(ax.d, p.d),
+        bracket(ax.psi, p.psi),
+        bracket(ax.theta, p.theta),
+        bracketPhi(Nf, p.phi),
+        bracket(ax.lambda, p.lambda),
+      ];
       const out = new Float64Array(n);
       const idx = [0, 0, 0, 0, 0];
       for (let mask = 0; mask < 32; mask++) {

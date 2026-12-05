@@ -8,7 +8,10 @@ export class ParticlesView {
     this.geometry = new THREE.BufferGeometry();
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
     this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
-    this.points = new THREE.Points(this.geometry, new THREE.PointsMaterial({ size: 0.07, vertexColors: true }));
+    this.points = new THREE.Points(
+      this.geometry,
+      new THREE.PointsMaterial({ size: 0.07, vertexColors: true })
+    );
     this.points.frustumCulled = false;
     scene.add(this.points);
   }
@@ -26,7 +29,10 @@ export class ParticlesView {
       this.positions.set([x, y, z], 3 * i);
       const speed = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
       const t = Math.min(1, speed / 8);
-      this.colors.set(p.crossings > 0 ? [1, 0.4 + 0.6 * (1 - t), 0.3] : [0.6 + 0.4 * t, 0.9, 1], 3 * i);
+      this.colors.set(
+        p.crossings > 0 ? [1, 0.4 + 0.6 * (1 - t), 0.3] : [0.6 + 0.4 * t, 0.9, 1],
+        3 * i
+      );
       i++;
     }
     this.geometry.setDrawRange(0, i);

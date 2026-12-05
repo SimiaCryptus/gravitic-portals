@@ -6,8 +6,17 @@ import { stepVerlet } from './integrator.js';
 import { crossPortals } from './crossing.js';
 
 export class World {
-   constructor({ background, portals = [], dt = 1 / 120, coef = {}, terms = {}, table = null, bounds = 80, energyCorrection = true }) {
-     this.fieldSystem = new FieldSystem(background, portals, { coef, terms, table });
+  constructor({
+    background,
+    portals = [],
+    dt = 1 / 120,
+    coef = {},
+    terms = {},
+    table = null,
+    bounds = 80,
+    energyCorrection = true,
+  }) {
+    this.fieldSystem = new FieldSystem(background, portals, { coef, terms, table });
     this.dt = dt;
     this.bounds = bounds;
     this.energyCorrection = energyCorrection;
@@ -17,7 +26,9 @@ export class World {
     this.time = 0;
   }
 
-  get background() { return this.fieldSystem.background; }
+  get background() {
+    return this.fieldSystem.background;
+  }
 
   addParticle(pos, vel) {
     const p = createParticle(this.nextId++, pos, vel);
@@ -46,7 +57,7 @@ export class World {
         p.lastCrossStep = this.stepCount + 1;
         p.seamError += r.seamError;
       }
-     if (p.expireStep >= 0 && this.stepCount + 1 >= p.expireStep) p.alive = false;
+      if (p.expireStep >= 0 && this.stepCount + 1 >= p.expireStep) p.alive = false;
       if (!V.isFiniteVec(p.pos) || V.length(p.pos) > this.bounds) p.alive = false;
     }
     this.particles = this.particles.filter((p) => p.alive);
@@ -54,13 +65,24 @@ export class World {
     this.time = this.stepCount * this.dt;
   }
 
-  clearParticles() { this.particles = []; }
+  clearParticles() {
+    this.particles = [];
+  }
 
   /** Byte-stable state dump for determinism tests. */
   dump() {
     return JSON.stringify({
       step: this.stepCount,
-      particles: this.particles.map((p) => [p.id, p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z, p.crossings]),
+      particles: this.particles.map((p) => [
+        p.id,
+        p.pos.x,
+        p.pos.y,
+        p.pos.z,
+        p.vel.x,
+        p.vel.y,
+        p.vel.z,
+        p.crossings,
+      ]),
     });
   }
 }

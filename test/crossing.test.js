@@ -20,7 +20,9 @@ test('energy continuous across the seam (tilted pair, through the centre)', () =
   const dPhi = bg.potential({ x: 3, y: 2, z: 0 }) - bg.potential({ x: 0, y: 0, z: 0 });
   const withCF = crossOnce({});
   const naive = crossOnce({ terms: { disks: false, gap: false } });
-  console.log(`seam ΔE with CF ${withCF.dE.toFixed(5)}, naive ${naive.dE.toFixed(3)} (ΔΦ=${dPhi.toFixed(2)})`);
+  console.log(
+    `seam ΔE with CF ${withCF.dE.toFixed(5)}, naive ${naive.dE.toFixed(3)} (ΔΦ=${dPhi.toFixed(2)})`
+  );
   assert.ok(Math.abs(withCF.dE) < 0.02 * dPhi);
   assert.ok(Math.abs(naive.dE) > 0.5 * dPhi);
 });
@@ -29,7 +31,7 @@ test('exit point and velocity follow T', () => {
   const world = makeWorld(tiltedPortals(), { energyCorrection: false });
   const [, b] = world.fieldSystem.portals;
   const p = world.addParticle([0, 0.05, 0], [0, -1, 0]);
-   for (let i = 0; i < 200 && p.crossings === 0; i++) world.step();
+  for (let i = 0; i < 200 && p.crossings === 0; i++) world.step();
   assert.equal(p.crossings, 1);
   assert.ok(V.distance(p.pos, b.center) < 0.05);
   assert.ok(V.dot(V.normalize(p.vel), b.normal) > 0.99);

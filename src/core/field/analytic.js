@@ -45,7 +45,17 @@ function buildGap(pair, c) {
   const Rm = 0.5 * (a.radius + b.radius);
   const hFade = 1 - smoothstep(c.gapFadeLo, c.gapFadeHi, h / Rm);
   const strength = coax * hFade;
-  return { a, b, axis, h, Ra: a.radius, Rb: b.radius, Va: pair.dPhi / 2, Vb: -pair.dPhi / 2, strength };
+  return {
+    a,
+    b,
+    axis,
+    h,
+    Ra: a.radius,
+    Rb: b.radius,
+    Va: pair.dPhi / 2,
+    Vb: -pair.dPhi / 2,
+    strength,
+  };
 }
 
 function gapWeight(g, x, c) {
@@ -81,8 +91,8 @@ function gapRamp(g, x) {
  * to round-off (difference operators commute).
  */
 export function createAnalyticModel(pairs, { terms = {}, coef = {} } = {}) {
-   // Legacy rim knobs (no longer in coefficients.js after the tabulated rewrite).
-   const c = { sMinRel: 0.02, softRimRel: 0.1, ...COEFFICIENTS, ...coef };
+  // Legacy rim knobs (no longer in coefficients.js after the tabulated rewrite).
+  const c = { sMinRel: 0.02, softRimRel: 0.1, ...COEFFICIENTS, ...coef };
   const t = { ...DEFAULT_TERMS, ...terms };
 
   const disks = [];
@@ -134,9 +144,15 @@ export function createAnalyticModel(pairs, { terms = {}, coef = {} } = {}) {
     const h = c.fdStep;
     const inv = 1 / (2 * h);
     return {
-      x: -(potential({ x: x.x + h, y: x.y, z: x.z }) - potential({ x: x.x - h, y: x.y, z: x.z })) * inv,
-      y: -(potential({ x: x.x, y: x.y + h, z: x.z }) - potential({ x: x.x, y: x.y - h, z: x.z })) * inv,
-      z: -(potential({ x: x.x, y: x.y, z: x.z + h }) - potential({ x: x.x, y: x.y, z: x.z - h })) * inv,
+      x:
+        -(potential({ x: x.x + h, y: x.y, z: x.z }) - potential({ x: x.x - h, y: x.y, z: x.z })) *
+        inv,
+      y:
+        -(potential({ x: x.x, y: x.y + h, z: x.z }) - potential({ x: x.x, y: x.y - h, z: x.z })) *
+        inv,
+      z:
+        -(potential({ x: x.x, y: x.y, z: x.z + h }) - potential({ x: x.x, y: x.y, z: x.z - h })) *
+        inv,
     };
   }
 

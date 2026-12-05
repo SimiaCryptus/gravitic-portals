@@ -17,7 +17,14 @@ const DEFAULTS = {
 
 const VEC_KEYS = ['center', 'spread', 'velocity'];
 
-const vecSpec = (key, label, min, max) => ['x', 'y', 'z'].map((a) => ({ key: `${key}.${a}`, label: `${label} ${a}`, min, max, step: 0.05 }));
+const vecSpec = (key, label, min, max) =>
+  ['x', 'y', 'z'].map((a) => ({
+    key: `${key}.${a}`,
+    label: `${label} ${a}`,
+    min,
+    max,
+    step: 0.05,
+  }));
 
 /** UI-agnostic parameter metadata (used by the HUD). */
 export const EMITTER_PARAMS = {
@@ -65,13 +72,28 @@ function basis(n) {
   return [a, V.cross(n, a)];
 }
 
-const jitterVec = (rng, j) => ({ x: j * rng.range(-1, 1), y: j * rng.range(-1, 1), z: j * rng.range(-1, 1) });
+const jitterVec = (rng, j) => ({
+  x: j * rng.range(-1, 1),
+  y: j * rng.range(-1, 1),
+  z: j * rng.range(-1, 1),
+});
 
 const SPAWN = {
   fountain(rng, P) {
-    const c = P.center, s = P.spread, v = P.velocity, j = P.velocityJitter;
-    const pos = { x: c.x + s.x * rng.range(-1, 1), y: c.y + s.y * rng.range(-1, 1), z: c.z + s.z * rng.range(-1, 1) };
-    const vel = { x: v.x + j * rng.range(-1, 1), y: v.y + j * rng.range(-1, 1), z: v.z + j * rng.range(-1, 1) };
+    const c = P.center,
+      s = P.spread,
+      v = P.velocity,
+      j = P.velocityJitter;
+    const pos = {
+      x: c.x + s.x * rng.range(-1, 1),
+      y: c.y + s.y * rng.range(-1, 1),
+      z: c.z + s.z * rng.range(-1, 1),
+    };
+    const vel = {
+      x: v.x + j * rng.range(-1, 1),
+      y: v.y + j * rng.range(-1, 1),
+      z: v.z + j * rng.range(-1, 1),
+    };
     return { pos, vel };
   },
   rain(rng, P, up) {
@@ -110,23 +132,35 @@ const SPAWN = {
 export function createEmitter(cfg = {}) {
   const rng = createRng(cfg.seed ?? 1);
   const mode0 = EMITTER_MODES.includes(cfg.mode) ? cfg.mode : 'fountain';
-  const params = normalizeParams({ ...COMMON, ...structuredClone(DEFAULTS[mode0]), ...cfg, mode: mode0 });
+  const params = normalizeParams({
+    ...COMMON,
+    ...structuredClone(DEFAULTS[mode0]),
+    ...cfg,
+    mode: mode0,
+  });
   let carry = 0;
 
   function spawn(world) {
     if (world.particles.length >= params.max) return null;
     const { pos, vel } = SPAWN[params.mode](rng, params, world.background.up);
     const p = world.addParticle(pos, vel);
-    if (params.lifetime > 0) p.expireStep = world.stepCount + Math.max(1, Math.round(params.lifetime / world.dt));
+    if (params.lifetime > 0)
+      p.expireStep = world.stepCount + Math.max(1, Math.round(params.lifetime / world.dt));
     return p;
   }
 
   return {
     config: cfg,
     params,
-    get mode() { return params.mode; },
-    get rate() { return params.rate; },
-    set rate(r) { params.rate = r; },
+    get mode() {
+      return params.mode;
+    },
+    get rate() {
+      return params.rate;
+    },
+    set rate(r) {
+      params.rate = r;
+    },
     /** Switch mode; only fills parameters the new mode needs and that are missing. */
     setMode(mode) {
       if (!EMITTER_MODES.includes(mode)) throw new Error(`unknown emitter mode ${mode}`);
@@ -135,7 +169,9 @@ export function createEmitter(cfg = {}) {
       params.mode = mode;
     },
     /** Spawn n particles immediately (still deterministic). */
-    burst(world, n) { for (let i = 0; i < n; i++) spawn(world); },
+    burst(world, n) {
+      for (let i = 0; i < n; i++) spawn(world);
+    },
     step(world) {
       carry += params.rate * world.dt;
       while (carry >= 1) {

@@ -14,6 +14,6 @@ export function createParticle(id, pos, vel, mass = 1) {
     lastCrossStep: -1,
     seamError: 0,
     e0: 0,
-   expireStep: -1,
+    expireStep: -1,
   };
 }

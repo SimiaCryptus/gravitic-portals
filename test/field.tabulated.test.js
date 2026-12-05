@@ -2,12 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as V from '../src/core/vec3.js';
 import { createTabulatedModel } from '../src/core/field/tabulated.js';
-import { makeMeta, buildTable, encodeTable, decodeTable, tabulateRange } from '../src/core/field/table.js';
+import {
+  makeMeta,
+  buildTable,
+  encodeTable,
+  decodeTable,
+  tabulateRange,
+} from '../src/core/field/table.js';
 import { solveReferencePairs } from '../src/core/field/reference.js';
 import { samplePoints, relativeRmsError, distanceToDisk } from '../src/core/field/compare.js';
 import { createRng } from '../src/core/rng.js';
 import { FieldSystem } from '../src/core/field/fieldSystem.js';
-import { bg, G, floorCeilingPair, floorCeilingPortals, tiltedPortals, TEST_COEF } from './fixtures.js';
+import {
+  bg,
+  G,
+  floorCeilingPair,
+  floorCeilingPortals,
+  tiltedPortals,
+  TEST_COEF,
+} from './fixtures.js';
 
 const awayFrom = (pair, s) => (p) => distanceToDisk(pair.a, p) > s && distanceToDisk(pair.b, p) > s;
 
@@ -38,11 +51,21 @@ test('reference shows only partial gap cancellation at h = 2R (plan R8, informat
 test('E_CF is curl-free (numerically)', () => {
   const fs = new FieldSystem(bg, floorCeilingPortals(2, 1), { coef: TEST_COEF });
   const [a, b] = fs.portals;
-  const pts = samplePoints(createRng(21), { x: 0, y: 1, z: 0 }, 3, 60,
-    (p) => distanceToDisk(a, p) > 0.1 && distanceToDisk(b, p) > 0.1);
+  const pts = samplePoints(
+    createRng(21),
+    { x: 0, y: 1, z: 0 },
+    3,
+    60,
+    (p) => distanceToDisk(a, p) > 0.1 && distanceToDisk(b, p) > 0.1
+  );
   const h = 1e-3;
   for (const p of pts) {
-    const d = (axis, sgn) => fs.field({ x: p.x + (axis === 0 ? sgn * h : 0), y: p.y + (axis === 1 ? sgn * h : 0), z: p.z + (axis === 2 ? sgn * h : 0) });
+    const d = (axis, sgn) =>
+      fs.field({
+        x: p.x + (axis === 0 ? sgn * h : 0),
+        y: p.y + (axis === 1 ? sgn * h : 0),
+        z: p.z + (axis === 2 ? sgn * h : 0),
+      });
     const J = [0, 1, 2].map((ax) => V.scale(V.sub(d(ax, 1), d(ax, -1)), 1 / (2 * h)));
     const curl = { x: J[1].z - J[2].y, y: J[2].x - J[0].z, z: J[0].y - J[1].x };
     const norm = Math.sqrt(J.reduce((s, v) => s + V.lengthSq(v), 0));
@@ -51,10 +74,16 @@ test('E_CF is curl-free (numerically)', () => {
 });
 
 test('physical field vs high-resolution reference (coaxial and tilted)', () => {
-  for (const [name, pair] of [['coaxial', floorCeilingPair(2, 1)], ['tilted', (() => {
-    const [a, b] = tiltedPortals();
-    return createTabulatedPairFrom(a, b);
-  })()]]) {
+  for (const [name, pair] of [
+    ['coaxial', floorCeilingPair(2, 1)],
+    [
+      'tilted',
+      (() => {
+        const [a, b] = tiltedPortals();
+        return createTabulatedPairFrom(a, b);
+      })(),
+    ],
+  ]) {
     const ref = solveReferencePairs([pair], bg, { rings: 16, sectors: 24 });
     const model = createTabulatedModel([pair], bg, { terms: { gap: false } });
     const mid = V.lerp(pair.a.center, pair.b.center, 0.5);
@@ -66,12 +95,19 @@ test('physical field vs high-resolution reference (coaxial and tilted)', () => {
 });
 
 import { createPair } from '../src/core/portalMap.js';
-function createTabulatedPairFrom(a, b) { return createPair(a, b, bg); }
+function createTabulatedPairFrom(a, b) {
+  return createPair(a, b, bg);
+}
 
 test('table: node ≈ direct solve, between nodes close, out of range falls back', () => {
-  const meta = makeMeta({ axes: { d: [1.5, 2, 2.5], psi: [0], theta: [Math.PI / 2], phiN: 4, lambda: [1] } });
+  const meta = makeMeta({
+    axes: { d: [1.5, 2, 2.5], psi: [0], theta: [Math.PI / 2], phiN: 4, lambda: [1] },
+  });
   const table = buildTable(meta);
-  for (const [h, tol] of [[2, 2e-3], [2.25, 0.05]]) {
+  for (const [h, tol] of [
+    [2, 2e-3],
+    [2.25, 0.05],
+  ]) {
     const pair = floorCeilingPair(h, 1);
     const direct = createTabulatedModel([pair], bg, { terms: { gap: false } });
     const tab = createTabulatedModel([pair], bg, { table, terms: { gap: false } });
@@ -92,5 +128,8 @@ test('table binary round-trip', () => {
   assert.deepEqual(t.meta, meta);
   const coef = Float64Array.of(1, 0, 0, -1, 0, 0, 0);
   const p = { d: 2, psi: 0, theta: Math.PI / 2, phi: -Math.PI, lambda: 1 };
-  assert.deepEqual(Array.from(t.interpolate(p, coef)), Array.from(buildTable(meta).interpolate(p, coef)));
+  assert.deepEqual(
+    Array.from(t.interpolate(p, coef)),
+    Array.from(buildTable(meta).interpolate(p, coef))
+  );
 });
