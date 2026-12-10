@@ -1,23 +1,35 @@
 import * as THREE from 'three';
 
+function lerpRgb(a, b, t) {
+  return [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+  ];
+}
+
 export class ParticlesView {
-  constructor(scene, max = 2000) {
+  constructor(scene, palette, max = 2000) {
     this.max = max;
+    this.palette = palette;
     this.positions = new Float32Array(max * 3);
     this.colors = new Float32Array(max * 3);
     this.geometry = new THREE.BufferGeometry();
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
     this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
-    this.points = new THREE.Points(
-      this.geometry,
-      new THREE.PointsMaterial({ size: 0.07, vertexColors: true })
-    );
+    this.points = new THREE.Points(this.geometry, new THREE.PointsMaterial({ size: 0.07, vertexColors: true }));
     this.points.frustumCulled = false;
     scene.add(this.points);
   }
 
+  setPalette(palette) {
+    this.palette = palette;
+  }
+
   /** alpha ∈ [0,1): interpolation between previous and current step (skipped on teleport). */
   update(world, alpha) {
+    if (!this.palette) return;
+    const { portalA, portalB, portalRim, danger } = this.palette;
     let i = 0;
     for (const p of world.particles) {
       if (i >= this.max) break;
@@ -29,10 +41,10 @@ export class ParticlesView {
       this.positions.set([x, y, z], 3 * i);
       const speed = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
       const t = Math.min(1, speed / 8);
-      this.colors.set(
-        p.crossings > 0 ? [1, 0.4 + 0.6 * (1 - t), 0.3] : [0.6 + 0.4 * t, 0.9, 1],
-        3 * i
-      );
+      const rgb = p.crossings > 0
+        ? lerpRgb(portalB.lin, danger.lin, t)
+        : lerpRgb(portalA.lin, portalRim.lin, t);
+      this.colors.set(rgb, 3 * i);
       i++;
     }
     this.geometry.setDrawRange(0, i);

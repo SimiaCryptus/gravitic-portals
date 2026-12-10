@@ -1,0 +1,199 @@
+/* Point-CAD theme — 20 colours, themes: mainMenu, newGame, hardcoreMode, synthwave, hydroZone, jungleBiome, questLog, powerUp */
+:root {
+  --color-canvas: oklch(16.346% 0.01363 264.09);
+  --color-brand: oklch(76% 0.13 205);
+  --color-portal-a: oklch(78% 0.14 215);
+  --color-portal-b: oklch(78% 0.15 55);
+  --color-surface-1: oklch(20.346% 0.01409 264.09);
+  --color-surface-2: oklch(24.346% 0.01409 264.09);
+  --color-text: oklch(93% 0.014 250);
+  --color-text-muted: oklch(72% 0.014 250);
+  --color-border: oklch(54% 0.014 250);
+  --color-brand-hover: oklch(82% 0.12065 205);
+  --color-accent: oklch(76% 0.14 360);
+  --color-on-accent: oklch(15% 0.015 360);
+  --color-link: oklch(78% 0.13 205);
+  --color-success: oklch(78% 0.14 148);
+  --color-warning: oklch(78% 0.14 75);
+  --color-danger: oklch(74.435% 0.15489 25);
+  --color-portal-rim: oklch(96% 0.012 250);
+  --color-grid-major: oklch(34.346% 0.01409 264.09);
+  --color-grid-minor: oklch(24.346% 0.01409 264.09);
+  --color-stream: oklch(74% 0.11 335);
+}
+[data-theme="mainMenu"] {
+  --color-canvas: oklch(16.346% 0.01363 264.09);
+  --color-brand: oklch(76% 0.13 205);
+  --color-portal-a: oklch(78% 0.14 215);
+  --color-portal-b: oklch(78% 0.15 55);
+  --color-surface-1: oklch(20.346% 0.01409 264.09);
+  --color-surface-2: oklch(24.346% 0.01409 264.09);
+  --color-text: oklch(93% 0.014 250);
+  --color-text-muted: oklch(72% 0.014 250);
+  --color-border: oklch(54% 0.014 250);
+  --color-brand-hover: oklch(82% 0.12065 205);
+  --color-accent: oklch(76% 0.14 360);
+  --color-on-accent: oklch(15% 0.015 360);
+  --color-link: oklch(78% 0.13 205);
+  --color-success: oklch(78% 0.14 148);
+  --color-warning: oklch(78% 0.14 75);
+  --color-danger: oklch(74.435% 0.15489 25);
+  --color-portal-rim: oklch(96% 0.012 250);
+  --color-grid-major: oklch(34.346% 0.01409 264.09);
+  --color-grid-minor: oklch(24.346% 0.01409 264.09);
+  --color-stream: oklch(74% 0.11 335);
+}
+[data-theme="newGame"] {
+  --color-canvas: oklch(97% 0.01 250);
+  --color-brand: oklch(48% 0.15 245);
+  --color-portal-a: oklch(48% 0.14 225);
+  --color-portal-b: oklch(52% 0.16 45);
+  --color-surface-1: oklch(93% 0.01 250);
+  --color-surface-2: oklch(89% 0.01 250);
+  --color-text: oklch(22% 0.02 250);
+  --color-text-muted: oklch(44% 0.02 250);
+  --color-border: oklch(56% 0.02 250);
+  --color-brand-hover: oklch(43.717% 0.11314 245);
+  --color-accent: oklch(44% 0.14 30);
+  --color-on-accent: oklch(97.554% 0.01199 30);
+  --color-link: oklch(47.965% 0.12163 245);
+  --color-success: oklch(46% 0.13056 148);
+  --color-warning: oklch(47.779% 0.1018 75);
+  --color-danger: oklch(46% 0.16 25);
+  --color-portal-rim: oklch(20% 0.01499 250);
+  --color-grid-major: oklch(75% 0.01499 250);
+  --color-grid-minor: oklch(87% 0.012 250);
+  --color-stream: oklch(46% 0.11199 5);
+}
+[data-theme="hardcoreMode"] {
+  --color-canvas: oklch(7% 0.002 266);
+  --color-brand: oklch(88% 0.17 95);
+  --color-portal-a: oklch(84% 0.15 200);
+  --color-portal-b: oklch(82% 0.17 65);
+  --color-surface-1: oklch(19% 0.002 266);
+  --color-surface-2: oklch(27% 0.002 266);
+  --color-text: oklch(99% 0.003 255);
+  --color-text-muted: oklch(82% 0.003 255);
+  --color-border: oklch(68% 0.003 255);
+  --color-brand-hover: oklch(82% 0.16846 95);
+  --color-accent: oklch(66.26% 0.18 275);
+  --color-on-accent: oklch(12% 0.015 275);
+  --color-link: oklch(86% 0.1325 95);
+  --color-success: oklch(82% 0.15836 148);
+  --color-warning: oklch(82% 0.14822 75);
+  --color-danger: oklch(73.459% 0.1625 25);
+  --color-portal-rim: oklch(99% 0.003 255);
+  --color-grid-major: oklch(37% 0.002 266);
+  --color-grid-minor: oklch(25% 0.002 266);
+  --color-stream: oklch(76.841% 0.12295 250);
+}
+[data-theme="synthwave"] {
+  --color-canvas: oklch(13% 0.045 310);
+  --color-brand: oklch(75% 0.19 342);
+  --color-portal-a: oklch(82% 0.14 195);
+  --color-portal-b: oklch(76% 0.19 342);
+  --color-surface-1: oklch(18% 0.045 310);
+  --color-surface-2: oklch(23% 0.045 310);
+  --color-text: oklch(93% 0.025 300);
+  --color-text-muted: oklch(72% 0.025 300);
+  --color-border: oklch(54% 0.025 300);
+  --color-brand-hover: oklch(79.943% 0.15182 342);
+  --color-accent: oklch(80.28% 0.13783 192);
+  --color-on-accent: oklch(15% 0.01988 192);
+  --color-link: oklch(78% 0.13859 342);
+  --color-success: oklch(78% 0.15836 148);
+  --color-warning: oklch(78% 0.14789 75);
+  --color-danger: oklch(73.587% 0.16151 25);
+  --color-portal-rim: oklch(96% 0.01998 300);
+  --color-grid-major: oklch(31% 0.04994 310);
+  --color-grid-minor: oklch(21% 0.045 310);
+  --color-stream: oklch(78% 0.12384 167);
+}
+[data-theme="hydroZone"] {
+  --color-canvas: oklch(20% 0.055 235);
+  --color-brand: oklch(82% 0.135 198);
+  --color-portal-a: oklch(82% 0.135 198);
+  --color-portal-b: oklch(80% 0.15 48);
+  --color-surface-1: oklch(24.104% 0.05454 235);
+  --color-surface-2: oklch(28% 0.055 235);
+  --color-text: oklch(93% 0.022 232);
+  --color-text-muted: oklch(72% 0.022 232);
+  --color-border: oklch(54% 0.022 232);
+  --color-brand-hover: oklch(87% 0.1123 198);
+  --color-accent: oklch(76.51% 0.14 18);
+  --color-on-accent: oklch(15% 0.01994 18);
+  --color-link: oklch(78% 0.13 198);
+  --color-success: oklch(78% 0.14 148);
+  --color-warning: oklch(78% 0.13167 75);
+  --color-danger: oklch(74.476% 0.15458 25);
+  --color-portal-rim: oklch(96% 0.015 232);
+  --color-grid-major: oklch(38% 0.05006 235);
+  --color-grid-minor: oklch(28% 0.05006 235);
+  --color-stream: oklch(74% 0.11391 353);
+}
+[data-theme="jungleBiome"] {
+  --color-canvas: oklch(18% 0.048 155);
+  --color-brand: oklch(82% 0.16 142);
+  --color-portal-a: oklch(82% 0.15 152);
+  --color-portal-b: oklch(80% 0.15 60);
+  --color-surface-1: oklch(22% 0.048 155);
+  --color-surface-2: oklch(26% 0.048 155);
+  --color-text: oklch(93% 0.02 152);
+  --color-text-muted: oklch(72% 0.02 152);
+  --color-border: oklch(54% 0.02 152);
+  --color-brand-hover: oklch(87% 0.13145 142);
+  --color-accent: oklch(78% 0.14 332);
+  --color-on-accent: oklch(15% 0.01997 332);
+  --color-link: oklch(78% 0.13945 142);
+  --color-success: oklch(78% 0.14927 148);
+  --color-warning: oklch(78% 0.14 75);
+  --color-danger: oklch(74.476% 0.15458 25);
+  --color-portal-rim: oklch(96% 0.015 152);
+  --color-grid-major: oklch(36% 0.04505 155);
+  --color-grid-minor: oklch(26% 0.04505 155);
+  --color-stream: oklch(74% 0.11932 307);
+}
+[data-theme="questLog"] {
+  --color-canvas: oklch(94% 0.026 78);
+  --color-brand: oklch(46% 0.145 36);
+  --color-portal-a: oklch(46% 0.13 225);
+  --color-portal-b: oklch(48% 0.15 36);
+  --color-surface-1: oklch(90% 0.026 78);
+  --color-surface-2: oklch(86% 0.026 78);
+  --color-text: oklch(22% 0.026 62);
+  --color-text-muted: oklch(43% 0.026 62);
+  --color-border: oklch(54% 0.026 62);
+  --color-brand-hover: oklch(40% 0.13075 36);
+  --color-accent: oklch(17.659% 0.13 216);
+  --color-on-accent: oklch(98% 0.015 216);
+  --color-link: oklch(44% 0.13 36);
+  --color-success: oklch(45.072% 0.13049 148);
+  --color-warning: oklch(46.797% 0.09983 75);
+  --color-danger: oklch(45% 0.16 25);
+  --color-portal-rim: oklch(20% 0.01998 62);
+  --color-grid-major: oklch(72% 0.02502 78);
+  --color-grid-minor: oklch(84% 0.02502 78);
+  --color-stream: oklch(44.515% 0.07681 191);
+}
+[data-theme="powerUp"] {
+  --color-canvas: oklch(95% 0.026 155);
+  --color-brand: oklch(48% 0.18 352);
+  --color-portal-a: oklch(46% 0.13 185);
+  --color-portal-b: oklch(48% 0.18 352);
+  --color-surface-1: oklch(91% 0.026 155);
+  --color-surface-2: oklch(87% 0.026 155);
+  --color-text: oklch(22% 0.024 158);
+  --color-text-muted: oklch(43% 0.024 158);
+  --color-border: oklch(54% 0.024 158);
+  --color-brand-hover: oklch(42% 0.17159 352);
+  --color-accent: oklch(45.263% 0.08436 177);
+  --color-on-accent: oklch(98% 0.015 177);
+  --color-link: oklch(46% 0.13998 352);
+  --color-success: oklch(45.072% 0.13049 148);
+  --color-warning: oklch(46.797% 0.09983 75);
+  --color-danger: oklch(45% 0.16 25);
+  --color-portal-rim: oklch(20% 0.01997 158);
+  --color-grid-major: oklch(73% 0.025 155);
+  --color-grid-minor: oklch(85% 0.025 155);
+  --color-stream: oklch(44.372% 0.11692 152);
+}

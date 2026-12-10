@@ -8,7 +8,8 @@
     "test": "node --test",
     "serve": "npx http-server . -c-1",
     "tabulate": "node tools/tabulate.js",
-    "scenario": "node test/run-scenario.js"
+    "scenario": "node test/run-scenario.js",
+    "solve:theme": "node .themecad/themecad.mjs solve theme.themecad.js --strict --json"
   },
   "engines": {
     "node": ">=18"
