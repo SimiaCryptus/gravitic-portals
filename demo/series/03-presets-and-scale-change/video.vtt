@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:05.703 --> 00:00:12.503
+00:00:04.344 --> 00:00:11.144
 Gravitic Portals includes built-in presets that probe different geometries, orientations, and radius ratios.
 
 2
-00:00:13.037 --> 00:00:22.957
+00:00:11.616 --> 00:00:21.536
 Wall-to-wall places two vertical portals at the same height. Because their potentials already match, the correcting field vanishes and particles arc cleanly across.
 
 3
-00:00:23.722 --> 00:00:33.002
+00:00:22.220 --> 00:00:31.500
 Tilt-45 pairs a floor disk with a forty-five-degree elevated portal. The height difference creates a strong potential drop and asymmetric streamlines.
 
 4
-00:00:35.687 --> 00:00:44.487
+00:00:32.229 --> 00:00:41.029
 Unequal-radii pairs a wide floor disk with a half-size ceiling disk, introducing a geometric scale factor lambda of zero point five.
 
 5
-00:00:47.887 --> 00:00:55.727
+00:00:41.746 --> 00:00:49.586
 Firing a burst of one hundred particles sends a dense stream through the mismatched pair so you can watch the rescaled trajectories emerge.
 
