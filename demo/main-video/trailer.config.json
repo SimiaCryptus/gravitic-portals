@@ -1,0 +1,85 @@
+{
+  "projectName": "Gravitic Portals",
+  "tagline": "Equipotential gravitational portals, correcting fields, and live 3D particle dynamics.",
+  "repoUrl": "math.cognotik.com/experiments/gravitic-portals/",
+  "outputPath": "../demo.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "theme": {
+    "canvas": "#0b0e14",
+    "surface": "#14171d",
+    "brand": "#00c8d8",
+    "accent": "#ff9b50",
+    "text": "#e1e9f1",
+    "textMuted": "#9ea5ad"
+  },
+  "intro": {
+    "durationSec": 3.2,
+    "eyebrow": "Cognotik Math",
+    "title": "Gravitic Portals",
+    "subtitle": "Equipotential gravitational portals, correcting fields, and live 3D particle dynamics.",
+    "badges": ["Equipotential Physics", "3D WebGL Solver", "ThemeCAD"]
+  },
+  "outro": {
+    "durationSec": 3.8,
+    "heading": "Explore Gravitic Portals",
+    "subtitle": "Interactive 3D gravitational field lab — free in your browser.",
+    "url": "math.cognotik.com/experiments/gravitic-portals/",
+    "cta": "Launch Lab"
+  },
+  "defaults": {
+    "trimMode": "gameplay",
+    "maxDurationSec": 12,
+    "playbackRate": 1.0,
+    "hasAudio": true,
+    "showChapterBanner": true,
+    "chapterBannerDurationSec": 3.0,
+    "showCallouts": true,
+    "maxCalloutsPerClip": 2
+  },
+  "clips": [
+    {
+      "slug": "01-calm-chamber-overview",
+      "label": "Equipotential Portal Pairs",
+      "startSec": 5.5,
+      "endSec": 15.2
+    },
+    {
+      "slug": "01-calm-chamber-overview",
+      "label": "The Calm Chamber & Conservation",
+      "startSec": 26.45,
+      "endSec": 35.8
+    },
+    {
+      "slug": "02-field-slice-and-solver",
+      "label": "Correcting Field & Rim Spikes",
+      "startSec": 14.95,
+      "endSec": 24.85
+    },
+    {
+      "slug": "03-presets-and-scale-change",
+      "label": "Unequal Radii & Scale Factor λ",
+      "startSec": 35.5,
+      "endSec": 44.85
+    },
+    {
+      "slug": "04-live-portal-sculpting",
+      "label": "Live 3D Portal Sculpting",
+      "startSec": 5.25,
+      "endSec": 14.5
+    },
+    {
+      "slug": "05-particle-emitters-and-themes",
+      "label": "Particle Jets & 100× Bursts",
+      "startSec": 25.75,
+      "endSec": 33.95
+    },
+    {
+      "slug": "05-particle-emitters-and-themes",
+      "label": "ThemeCAD WebGL Palettes",
+      "startSec": 48.95,
+      "endSec": 57.7
+    }
+  ]
+}

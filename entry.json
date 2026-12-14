@@ -5,5 +5,6 @@
   "tags": [],
   "category": "labs",
   "href": "index.html",
-  "readme": "README.md"
+  "readme": "README.md",
+  "demo": "demo/series/index.html"
 }

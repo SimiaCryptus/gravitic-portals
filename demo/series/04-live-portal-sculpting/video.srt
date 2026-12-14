@@ -1,0 +1,24 @@
+1
+00:00:05,446 --> 00:00:14,166
+Every portal disk can be moved, tilted, and resized live while the correcting field, streamlines, and heat map recompute on the fly.
+
+2
+00:00:14,676 --> 00:00:20,436
+Select portal two in the Portal section to edit the upper disk independently of the floor disk.
+
+3
+00:00:21,401 --> 00:00:30,361
+Raising center y stretches the gap between the disks, increasing the potential difference delta phi and weakening gravity cancellation at the midpoint.
+
+4
+00:00:57,023 --> 00:01:05,343
+Shifting center x and tilting pitch angles the upper disk away from parallel, bending the streamlines into an asymmetric arc.
+
+5
+00:01:28,266 --> 00:01:35,946
+Adjusting the radius slider changes the scale ratio lambda in real time, immediately reshaping both rim singularities.
+
+6
+00:01:41,273 --> 00:01:47,753
+Orbiting around the sculpted pair shows the full three-dimensional geometry of the deformed gravitational field.
+
