@@ -219,14 +219,24 @@ urlSettings.onNavigate((next) => {
   app.vizDirty = true;
 });
 // Batch-generated field table (npm run tabulate). Without it, pairs are solved directly.
-fetch('./assets/field-table.bin')
-   .then((r) => (r.ok ? r.arrayBuffer() : null))
-   .then((buf) => {
-     if (!buf) return;
-     app.table = decodeTable(buf);
-     app.world.fieldSystem.setTable(app.table);
-   })
-   .catch((e) => console.warn('field table unavailable, using direct solves', e));
+// Lazy-load after first user interaction so initial page load stays fast and lightweight.
+let fieldTableRequested = false;
+function loadFieldTable() {
+  if (fieldTableRequested) return;
+  fieldTableRequested = true;
+  fetch('./assets/field-table.bin')
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((buf) => {
+      if (!buf) return;
+      app.table = decodeTable(buf);
+      app.world.fieldSystem.setTable(app.table);
+    })
+    .catch((e) => console.warn('field table unavailable, using direct solves', e));
+}
+
+for (const evt of ['pointerdown', 'keydown', 'wheel', 'change']) {
+  window.addEventListener(evt, loadFieldTable, { once: true, passive: true });
+}
 
 
 window.addEventListener('resize', () => {
