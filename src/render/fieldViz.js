@@ -5,11 +5,7 @@ import { fromLocal } from '../core/portal.js';
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 function lerpRgb(a, b, t) {
-  return [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
-  ];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
 function heatChannels(t, low, mid, high) {
@@ -29,37 +25,47 @@ export function computeBounds(portals) {
 
 function inBounds(p, b, f = 1.2) {
   const h = b.half * f;
-  return Math.abs(p.x - b.center.x) < h && Math.abs(p.y - b.center.y) < h && Math.abs(p.z - b.center.z) < h;
+  return (
+    Math.abs(p.x - b.center.x) < h &&
+    Math.abs(p.y - b.center.y) < h &&
+    Math.abs(p.z - b.center.z) < h
+  );
 }
 
 function buildArrows(sampler, b, g, palette) {
   const N = 9;
   const cell = (2 * b.half) / N;
-  const pos = [], col = [];
+  const pos = [],
+    col = [];
   const canvasLin = palette.canvas.lin;
   const low = palette.portalA.lin;
   const mid = palette.warning.lin;
   const high = palette.danger.lin;
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (let k = 0; k < N; k++) {
-    const p = {
-      x: b.center.x - b.half + (i + 0.5) * cell,
-      y: b.center.y - b.half + (j + 0.5) * cell,
-      z: b.center.z - b.half + (k + 0.5) * cell,
-    };
-    const e = sampler.field(p);
-    const m = V.length(e);
-    if (!(m > 1e-6)) continue;
-    const t = m / (m + g);
-    const tip = V.add(p, V.scale(e, (cell * 0.9 * t) / m));
-    const head = heatChannels(t, low, mid, high);
-    const tail = lerpRgb(canvasLin, head, 0.25);
-    pos.push(p.x, p.y, p.z, tip.x, tip.y, tip.z);
-    col.push(tail[0], tail[1], tail[2], head[0], head[1], head[2]);
-  }
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++)
+      for (let k = 0; k < N; k++) {
+        const p = {
+          x: b.center.x - b.half + (i + 0.5) * cell,
+          y: b.center.y - b.half + (j + 0.5) * cell,
+          z: b.center.z - b.half + (k + 0.5) * cell,
+        };
+        const e = sampler.field(p);
+        const m = V.length(e);
+        if (!(m > 1e-6)) continue;
+        const t = m / (m + g);
+        const tip = V.add(p, V.scale(e, (cell * 0.9 * t) / m));
+        const head = heatChannels(t, low, mid, high);
+        const tail = lerpRgb(canvasLin, head, 0.25);
+        pos.push(p.x, p.y, p.z, tip.x, tip.y, tip.z);
+        col.push(tail[0], tail[1], tail[2], head[0], head[1], head[2]);
+      }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 }));
+  return new THREE.LineSegments(
+    geo,
+    new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 })
+  );
 }
 
 function buildSlice(sampler, b, g, opts, palette) {
@@ -67,17 +73,23 @@ function buildSlice(sampler, b, g, opts, palette) {
   const size = 2 * b.half;
   const z0 = b.center.z + (opts.sliceOffset || 0);
   const vals = new Float64Array(res * res);
-  let min = Infinity, max = -Infinity;
-  for (let j = 0; j < res; j++) for (let i = 0; i < res; i++) {
-    const p = { x: b.center.x - b.half + ((i + 0.5) / res) * size, y: b.center.y - b.half + ((j + 0.5) / res) * size, z: z0 };
-    let v;
-    if (opts.sliceMode === 'phi') v = sampler.potential(p);
-    else if (opts.sliceMode === 'ecf') v = V.length(sampler.field(p));
-    else v = V.length(sampler.geff(p));
-    vals[j * res + i] = v;
-    if (v < min) min = v;
-    if (v > max) max = v;
-  }
+  let min = Infinity,
+    max = -Infinity;
+  for (let j = 0; j < res; j++)
+    for (let i = 0; i < res; i++) {
+      const p = {
+        x: b.center.x - b.half + ((i + 0.5) / res) * size,
+        y: b.center.y - b.half + ((j + 0.5) / res) * size,
+        z: z0,
+      };
+      let v;
+      if (opts.sliceMode === 'phi') v = sampler.potential(p);
+      else if (opts.sliceMode === 'ecf') v = V.length(sampler.field(p));
+      else v = V.length(sampler.geff(p));
+      vals[j * res + i] = v;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
   const low = palette.portalA.srgb;
   const mid = palette.warning.srgb;
   const high = palette.danger.srgb;
@@ -95,7 +107,13 @@ function buildSlice(sampler, b, g, opts, palette) {
   tex.needsUpdate = true;
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(size, size),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+    new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
   );
   mesh.position.set(b.center.x, b.center.y, z0);
   return mesh;
@@ -137,7 +155,10 @@ function buildStreams(sampler, portals, b, palette) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   const streamColor = new THREE.Color().setRGB(...palette.stream.lin);
-  return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: streamColor, transparent: true, opacity: 0.6 }));
+  return new THREE.LineSegments(
+    geo,
+    new THREE.LineBasicMaterial({ color: streamColor, transparent: true, opacity: 0.6 })
+  );
 }
 
 export class FieldViz {
@@ -171,7 +192,8 @@ export class FieldViz {
     const g = fieldSystem.background.g;
     if (opts.arrows) this.objects.push(buildArrows(sampler, b, g, this.palette));
     if (opts.slice) this.objects.push(buildSlice(sampler, b, g, opts, this.palette));
-    if (opts.streams) this.objects.push(buildStreams(sampler, fieldSystem.portals, b, this.palette));
+    if (opts.streams)
+      this.objects.push(buildStreams(sampler, fieldSystem.portals, b, this.palette));
     for (const o of this.objects) this.group.add(o);
   }
 }

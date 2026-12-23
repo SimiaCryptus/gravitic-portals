@@ -63,7 +63,10 @@ const urlSettings = createUrlSettings({
     sliceOffset: {
       default: 0,
       parse: parsers.float(-3, 3, 0),
-      serialize: (v) => Number(v).toFixed(2).replace(/\.?0+$/, '') || '0',
+      serialize: (v) =>
+        Number(v)
+          .toFixed(2)
+          .replace(/\.?0+$/, '') || '0',
       equals: (a, b) => Math.abs(Number(a) - Number(b)) < 1e-4,
     },
     streams: { default: true, parse: parsers.bool, serialize: boolSerializer },
@@ -102,31 +105,34 @@ function defaultEmitterModeFor(presetName) {
 function syncUrl(opts) {
   const mode = app.emitter?.mode || defaultEmitterModeFor(app.presetName);
   const emitterOverride = mode === defaultEmitterModeFor(app.presetName) ? '' : mode;
-  urlSettings.write({
-    preset: app.presetName,
-    source: app.fieldSource,
-    disks: app.terms.disks,
-    gap: app.terms.gap,
-    arrows: app.viz.arrows,
-    slice: app.viz.slice,
-    sliceMode: app.viz.sliceMode,
-    sliceOffset: app.viz.sliceOffset,
-    streams: app.viz.streams,
-    emitter: emitterOverride,
-    paused: app.paused,
-  }, opts);
+  urlSettings.write(
+    {
+      preset: app.presetName,
+      source: app.fieldSource,
+      disks: app.terms.disks,
+      gap: app.terms.gap,
+      arrows: app.viz.arrows,
+      slice: app.viz.slice,
+      sliceMode: app.viz.sliceMode,
+      sliceOffset: app.viz.sliceOffset,
+      streams: app.viz.streams,
+      emitter: emitterOverride,
+      paused: app.paused,
+    },
+    opts
+  );
 }
 
 function loadPreset(name) {
   app.presetName = name;
   const level = structuredClone(PRESETS[name]);
-   const { world, emitter } = createWorldFromLevel(level, { terms: app.terms, table: app.table });
+  const { world, emitter } = createWorldFromLevel(level, { terms: app.terms, table: app.table });
   app.world = world;
-   app.emitter = emitter ?? createEmitter({ mode: 'fountain' });
+  app.emitter = emitter ?? createEmitter({ mode: 'fountain' });
   app.referenceVersion = -1;
   app.vizDirty = true;
   hud.setPortals(world.fieldSystem.portals);
-   hud.setEmitter(app.emitter);
+  hud.setEmitter(app.emitter);
 }
 
 function currentSampler() {
@@ -156,18 +162,45 @@ const hud = createHud(document.getElementById('hud'), app, {
   themes,
   themeId: getCurrentThemeId(),
   onTheme: (id) => themeSync.select(id),
-  onPreset: (name) => { loadPreset(name); syncUrl({ push: true }); },
-  onFieldSource: (s) => { app.fieldSource = s; app.vizDirty = true; syncUrl(); },
-  onTerms: (t) => { Object.assign(app.terms, t); app.world.fieldSystem.setTerms(t); syncUrl(); },
-  onViz: (v) => { Object.assign(app.viz, v); app.vizDirty = true; syncUrl(); },
+  onPreset: (name) => {
+    loadPreset(name);
+    syncUrl({ push: true });
+  },
+  onFieldSource: (s) => {
+    app.fieldSource = s;
+    app.vizDirty = true;
+    syncUrl();
+  },
+  onTerms: (t) => {
+    Object.assign(app.terms, t);
+    app.world.fieldSystem.setTerms(t);
+    syncUrl();
+  },
+  onViz: (v) => {
+    Object.assign(app.viz, v);
+    app.vizDirty = true;
+    syncUrl();
+  },
   onPortalEdit: (id, e) => {
     const normal = normalFromYawPitch(e.yaw, e.pitch);
-    app.world.fieldSystem.updatePortal(id, { center: e.center, normal, up: defaultUp(normal), radius: e.radius });
+    app.world.fieldSystem.updatePortal(id, {
+      center: e.center,
+      normal,
+      up: defaultUp(normal),
+      radius: e.radius,
+    });
   },
-  onEmitterMode: (m) => { app.emitter.setMode(m); hud.setEmitter(app.emitter); syncUrl(); },
+  onEmitterMode: (m) => {
+    app.emitter.setMode(m);
+    hud.setEmitter(app.emitter);
+    syncUrl();
+  },
   onBurst: () => app.emitter.burst(app.world, 100),
   onClear: () => app.world.clearParticles(),
-  onTogglePause: () => { app.paused = !app.paused; syncUrl(); },
+  onTogglePause: () => {
+    app.paused = !app.paused;
+    syncUrl();
+  },
 });
 
 onPaletteChange((palette, entry) => {
@@ -238,7 +271,6 @@ for (const evt of ['pointerdown', 'keydown', 'wheel', 'change']) {
   window.addEventListener(evt, loadFieldTable, { once: true, passive: true });
 }
 
-
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -280,7 +312,8 @@ function frame(now) {
   particlesView.update(world, app.paused ? 1 : acc / world.dt);
 
   if (frameNo++ % 30 === 0) {
-    let maxGain = -Infinity, crossings = 0;
+    let maxGain = -Infinity,
+      crossings = 0;
     const sample = world.particles.slice(0, 60);
     for (const p of sample) {
       maxGain = Math.max(maxGain, world.energy(p) - p.e0);
@@ -291,14 +324,16 @@ function frame(now) {
     let center = '';
     if (pair) {
       const mid = V.lerp(pair.a.center, pair.b.center, 0.5);
-       const inf = fs.model.info[0];
-       const src = inf ? `field: ${inf.source}  d=${inf.params.d.toFixed(2)} θ=${(inf.params.theta * 57.3).toFixed(0)}°` : 'field: off';
-       center = `|g_eff| @ pair midpoint: ${V.length(fs.geff(mid)).toFixed(3)} m/s²\nΔΦ: ${pair.dPhi.toFixed(2)}  λ: ${pair.lambda.toFixed(2)}\n${src}`;
+      const inf = fs.model.info[0];
+      const src = inf
+        ? `field: ${inf.source}  d=${inf.params.d.toFixed(2)} θ=${(inf.params.theta * 57.3).toFixed(0)}°`
+        : 'field: off';
+      center = `|g_eff| @ pair midpoint: ${V.length(fs.geff(mid)).toFixed(3)} m/s²\nΔΦ: ${pair.dPhi.toFixed(2)}  λ: ${pair.lambda.toFixed(2)}\n${src}`;
     }
     hud.setStats(
       `fps ${fps.toFixed(0)}  t=${world.time.toFixed(1)}s\n` +
-      `particles ${world.particles.length}  crossings ${crossings}\n` +
-      `max ΔE (sample) ${sample.length ? maxGain.toFixed(4) : '—'}\n${center}`,
+        `particles ${world.particles.length}  crossings ${crossings}\n` +
+        `max ΔE (sample) ${sample.length ? maxGain.toFixed(4) : '—'}\n${center}`
     );
   }
 

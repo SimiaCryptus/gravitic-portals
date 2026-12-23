@@ -1,11 +1,7 @@
 import * as THREE from 'three';
 
 function lerpRgb(a, b, t) {
-  return [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
-  ];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
 export class ParticlesView {
@@ -17,7 +13,10 @@ export class ParticlesView {
     this.geometry = new THREE.BufferGeometry();
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
     this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
-    this.points = new THREE.Points(this.geometry, new THREE.PointsMaterial({ size: 0.07, vertexColors: true }));
+    this.points = new THREE.Points(
+      this.geometry,
+      new THREE.PointsMaterial({ size: 0.07, vertexColors: true })
+    );
     this.points.frustumCulled = false;
     scene.add(this.points);
   }
@@ -41,9 +40,10 @@ export class ParticlesView {
       this.positions.set([x, y, z], 3 * i);
       const speed = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
       const t = Math.min(1, speed / 8);
-      const rgb = p.crossings > 0
-        ? lerpRgb(portalB.lin, danger.lin, t)
-        : lerpRgb(portalA.lin, portalRim.lin, t);
+      const rgb =
+        p.crossings > 0
+          ? lerpRgb(portalB.lin, danger.lin, t)
+          : lerpRgb(portalA.lin, portalRim.lin, t);
       this.colors.set(rgb, 3 * i);
       i++;
     }
