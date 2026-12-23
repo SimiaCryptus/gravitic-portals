@@ -2,38 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Gravitic Portals — Phase 1</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#12151f" />
+    <title>Gravitic Portals — Phase 1</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-    <script>
-      (() => {
-        try {
-          const choice = localStorage.getItem('cognotik:theme') || 'auto';
-          const dark = !window.matchMedia || matchMedia('(prefers-color-scheme: dark)').matches;
-          const lightSet = new Set(['newGame', 'questLog', 'powerUp', 'rainbowRoad']);
-          const aliases = {
-            saveRoom: 'hydroZone',
-            voidRunner: 'mainMenu',
-            finalBoss: 'synthwave',
-            lavaLevel: 'synthwave',
-            rainbowRoad: 'questLog',
-          };
-          const raw = choice === 'auto' ? (dark ? 'mainMenu' : 'newGame') : choice;
-          const resolved = aliases[raw] || raw;
-          const root = document.documentElement;
-          root.setAttribute('data-theme', resolved);
-          root.dataset.themeChoice = choice;
-          root.dataset.themeScheme = lightSet.has(resolved) ? 'light' : 'dark';
-        } catch (_) {
-          document.documentElement.setAttribute('data-theme', 'mainMenu');
-          document.documentElement.dataset.themeScheme = 'dark';
-        }
-      })();
-    </script>
     <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="../../css/themes.css" />
+    <link rel="stylesheet" href="../../css/experiment-ui.css" />
     <link rel="stylesheet" href="./style.css" />
+    <script src="../../js/theme.js"></script>
     <script type="importmap">
       {
         "imports": {
@@ -72,9 +51,516 @@
   }
   </script>
   <!-- manifest:seo:end -->
-</head>
+  </head>
   <body>
-    <div id="hud"></div>
+    <div class="exp-app" id="app" data-dock="float" data-experiment="gravitic-portals">
+      <!-- 1. Full-viewport interactive stage -->
+      <main class="exp-stage" id="stage">
+        <canvas
+          class="exp-canvas"
+          id="viewport-canvas"
+          aria-label="Interactive 3D gravitic portals field and particle simulation"
+        ></canvas>
+        <div class="exp-stage-hint">
+          Drag to orbit · Scroll or pinch to zoom · <kbd class="exp-kbd">Space</kbd> play/pause ·
+          <kbd class="exp-kbd">S</kbd> settings
+        </div>
+      </main>
+
+      <!-- 2. Minimal floating HUD bar -->
+      <header class="exp-hud" role="banner">
+        <div class="exp-hud-group">
+          <a class="exp-hud-btn" href="../../index.html" aria-label="Back to Math Explorations">
+            ←
+          </a>
+          <span class="exp-hud-title">Gravitic Portals</span>
+          <button
+            class="exp-hud-btn exp-btn-primary"
+            id="btn-pause"
+            type="button"
+            aria-label="Pause or run simulation"
+          >
+            ⏸ <span class="exp-hide-mobile">Pause</span>
+          </button>
+          <button
+            class="exp-hud-btn"
+            id="btn-burst"
+            type="button"
+            aria-label="Emit burst of 100 particles"
+          >
+            ✦ <span class="exp-hide-mobile">Burst ×100</span>
+          </button>
+          <button class="exp-hud-btn" id="btn-clear" type="button" aria-label="Clear particles">
+            ✕ <span class="exp-hide-mobile">Clear</span>
+          </button>
+        </div>
+
+        <div class="exp-hud-group">
+          <div class="exp-telemetry" id="telemetry" aria-live="off">60 fps · 0 pts</div>
+          <button
+            class="exp-hud-btn exp-settings-btn"
+            id="btn-settings"
+            type="button"
+            aria-expanded="false"
+            aria-controls="settings-popup"
+            aria-haspopup="dialog"
+            aria-label="Toggle settings"
+          >
+            ⚙ <span class="exp-hide-mobile">Settings</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 3. Docked splitter -->
+      <div
+        class="exp-splitter"
+        id="settings-splitter"
+        role="separator"
+        aria-orientation="vertical"
+        hidden
+      ></div>
+
+      <!-- 4. Centralized Settings Popup -->
+      <div
+        class="exp-settings-popup"
+        id="settings-popup"
+        role="dialog"
+        aria-label="Gravitic Portals settings"
+        aria-modal="false"
+        hidden
+      >
+        <div class="exp-sheet-handle exp-only-mobile" aria-hidden="true"></div>
+
+        <div class="exp-popup-header" id="settings-drag-handle">
+          <h1 class="exp-popup-title">⚙ Settings</h1>
+          <div class="exp-popup-actions">
+            <button
+              class="exp-hud-btn exp-dock-btn exp-hide-mobile"
+              id="btn-dock"
+              type="button"
+              title="Dock to right side"
+              aria-label="Dock or undock settings panel"
+            >
+              ◧
+            </button>
+            <button
+              class="exp-hud-btn exp-close-btn"
+              id="btn-close-settings"
+              type="button"
+              aria-label="Close settings"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="exp-settings-search">
+          <input
+            class="exp-input"
+            id="settings-filter"
+            type="search"
+            placeholder="Filter settings…"
+            aria-label="Filter settings"
+          />
+        </div>
+
+        <!-- Level 1: Tabs -->
+        <div class="exp-tab-list" role="tablist" aria-label="Settings categories">
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-scene"
+            aria-selected="true"
+            aria-controls="panel-scene"
+            type="button"
+          >
+            Scene
+          </button>
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-physics"
+            aria-selected="false"
+            aria-controls="panel-physics"
+            type="button"
+          >
+            Portals &amp; Particles
+          </button>
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-vis"
+            aria-selected="false"
+            aria-controls="panel-vis"
+            type="button"
+          >
+            Visuals
+          </button>
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-about"
+            aria-selected="false"
+            aria-controls="panel-about"
+            type="button"
+          >
+            About
+          </button>
+        </div>
+
+        <!-- Level 2: Collapsible sections inside each tab -->
+        <div class="exp-popup-body">
+          <!-- Tab 1: Scene & Field -->
+          <section
+            class="exp-tab-panel"
+            role="tabpanel"
+            id="panel-scene"
+            aria-labelledby="tab-scene"
+          >
+            <details class="exp-section" data-section-id="scene-preset" open>
+              <summary class="exp-section-summary">Level &amp; Solver</summary>
+              <div class="exp-section-body">
+                <label class="exp-field">
+                  <span class="exp-field-label" data-tip="Choose a preset portal chamber geometry.">
+                    Preset
+                  </span>
+                  <select class="exp-select" id="ctrl-preset"></select>
+                </label>
+                <label class="exp-field">
+                  <span
+                    class="exp-field-label"
+                    data-tip="Compare fast runtime solver against the high-resolution reference BEM solver."
+                  >
+                    Field source (viz)
+                  </span>
+                  <select class="exp-select" id="ctrl-source">
+                    <option value="runtime">runtime</option>
+                    <option value="reference">reference</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+
+            <details class="exp-section" data-section-id="favorites">
+              <summary class="exp-section-summary">★ Favorites</summary>
+              <div class="exp-section-body" id="exp-favorites-mount"></div>
+            </details>
+
+            <details class="exp-section" data-section-id="field-terms" open>
+              <summary class="exp-section-summary">Field Terms</summary>
+              <div class="exp-section-body">
+                <label class="exp-field exp-toggle">
+                  <span
+                    class="exp-field-label"
+                    data-tip="Enable the curl-free counter-field that enforces potential continuity across portal seams."
+                  >
+                    Physical CF (tabulated)
+                  </span>
+                  <input id="ctrl-disks" type="checkbox" checked />
+                </label>
+                <label class="exp-field exp-toggle">
+                  <span
+                    class="exp-field-label"
+                    data-tip="Enable the zero-g gap cancellation term between coaxial portal mouths."
+                  >
+                    Gap (0-g) term
+                  </span>
+                  <input id="ctrl-gap" type="checkbox" checked />
+                </label>
+              </div>
+            </details>
+
+            <details class="exp-section" data-section-id="stats">
+              <summary class="exp-section-summary">Live Telemetry</summary>
+              <div class="exp-section-body">
+                <div class="gp-stats" id="stats"></div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Tab 2: Portals & Particles -->
+          <section
+            class="exp-tab-panel"
+            role="tabpanel"
+            id="panel-physics"
+            aria-labelledby="tab-physics"
+            hidden
+          >
+            <details class="exp-section" data-section-id="portal-edit" open>
+              <summary class="exp-section-summary">Portal Geometry</summary>
+              <div class="exp-section-body">
+                <label class="exp-field">
+                  <span class="exp-field-label" data-tip="Select which portal disk to sculpt live.">
+                    Portal
+                  </span>
+                  <select class="exp-select" id="ctrl-portal"></select>
+                </label>
+                <label class="exp-field exp-slider-row">
+                  <span class="exp-field-label">center x</span>
+                  <input
+                    id="ctrl-portal-x"
+                    type="range"
+                    min="-6"
+                    max="6"
+                    step="0.05"
+                    value="0"
+                    data-default="0"
+                  />
+                  <output class="exp-value" id="val-portal-x" for="ctrl-portal-x">0.00</output>
+                </label>
+                <label class="exp-field exp-slider-row">
+                  <span class="exp-field-label">center y</span>
+                  <input
+                    id="ctrl-portal-y"
+                    type="range"
+                    min="-2"
+                    max="8"
+                    step="0.05"
+                    value="0"
+                    data-default="0"
+                  />
+                  <output class="exp-value" id="val-portal-y" for="ctrl-portal-y">0.00</output>
+                </label>
+                <label class="exp-field exp-slider-row">
+                  <span class="exp-field-label">center z</span>
+                  <input
+                    id="ctrl-portal-z"
+                    type="range"
+                    min="-6"
+                    max="6"
+                    step="0.05"
+                    value="0"
+                    data-default="0"
+                  />
+                  <output class="exp-value" id="val-portal-z" for="ctrl-portal-z">0.00</output>
+                </label>
+                <label class="exp-field exp-slider-row">
+                  <span class="exp-field-label">yaw°</span>
+                  <input
+                    id="ctrl-portal-yaw"
+                    type="range"
+                    min="-180"
+                    max="180"
+                    step="1"
+                    value="0"
+                    data-default="0"
+                  />
+                  <output class="exp-value" id="val-portal-yaw" for="ctrl-portal-yaw">0.00</output>
+                </label>
+                <label class="exp-field exp-slider-row">
+                  <span class="exp-field-label">pitch°</span>
+                  <input
+                    id="ctrl-portal-pitch"
+                    type="range"
+                    min="-90"
+                    max="90"
+                    step="1"
+                    value="0"
+                    data-default="0"
+                  />
+                  <output class="exp-value" id="val-portal-pitch" for="ctrl-portal-pitch">
+                    0.00
+                  </output>
+                </label>
+                <label class="exp-field exp-slider-row">
+                  <span class="exp-field-label">radius</span>
+                  <input
+                    id="ctrl-portal-radius"
+                    type="range"
+                    min="0.2"
+                    max="3"
+                    step="0.05"
+                    value="1"
+                    data-default="1"
+                  />
+                  <output class="exp-value" id="val-portal-radius" for="ctrl-portal-radius">
+                    1.00
+                  </output>
+                </label>
+              </div>
+            </details>
+
+            <details class="exp-section" data-section-id="particles" open>
+              <summary class="exp-section-summary">Particle Emitter</summary>
+              <div class="exp-section-body">
+                <label class="exp-field">
+                  <span class="exp-field-label" data-tip="Choose how test particles are injected.">
+                    Mode
+                  </span>
+                  <select class="exp-select" id="ctrl-emitter-mode"></select>
+                </label>
+                <div class="gp-emitter-params" id="emitter-params"></div>
+                <div class="exp-btn-group">
+                  <button class="exp-btn" id="btn-panel-burst" type="button">Burst ×100</button>
+                  <button class="exp-btn" id="btn-panel-clear" type="button">Clear</button>
+                  <button class="exp-btn" id="btn-panel-pause" type="button">Pause / Run</button>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Tab 3: Visuals -->
+          <section
+            class="exp-tab-panel"
+            role="tabpanel"
+            id="panel-vis"
+            aria-labelledby="tab-vis"
+            hidden
+          >
+            <details class="exp-section" data-section-id="overlays" open>
+              <summary class="exp-section-summary">Field Overlays &amp; Camera</summary>
+              <div class="exp-section-body">
+                <label class="exp-field exp-toggle">
+                  <span
+                    class="exp-field-label"
+                    data-tip="Display 3D vector arrows of the counter-field magnitude |E_CF|."
+                  >
+                    Arrow grid |E_CF|
+                  </span>
+                  <input id="ctrl-arrows" type="checkbox" checked />
+                </label>
+                <label class="exp-field exp-toggle">
+                  <span class="exp-field-label" data-tip="Show cross-section scalar heatmap plane.">
+                    Slice plane
+                  </span>
+                  <input id="ctrl-slice" type="checkbox" checked />
+                </label>
+                <label class="exp-field">
+                  <span class="exp-field-label" data-tip="Scalar quantity mapped onto the slice.">
+                    Slice shows
+                  </span>
+                  <select class="exp-select" id="ctrl-slice-mode">
+                    <option value="geff">geff</option>
+                    <option value="ecf">ecf</option>
+                    <option value="phi">phi</option>
+                  </select>
+                </label>
+                <label class="exp-field exp-slider-row">
+                  <span class="exp-field-label" data-tip="Z-axis offset of the field slice plane.">
+                    Slice z offset
+                  </span>
+                  <input
+                    id="ctrl-slice-offset"
+                    type="range"
+                    min="-3"
+                    max="3"
+                    step="0.05"
+                    value="0"
+                    data-default="0"
+                  />
+                  <output class="exp-value" id="val-slice-offset" for="ctrl-slice-offset">
+                    0.00
+                  </output>
+                </label>
+                <label class="exp-field exp-toggle">
+                  <span
+                    class="exp-field-label"
+                    data-tip="Render field streamlines seeded around the portal rims."
+                  >
+                    Rim streamlines
+                  </span>
+                  <input id="ctrl-streams" type="checkbox" checked />
+                </label>
+                <button class="exp-btn" id="btn-reset-camera" type="button">
+                  ⌖ Reset Camera View
+                </button>
+              </div>
+            </details>
+
+            <details class="exp-section" data-section-id="theme" open>
+              <summary class="exp-section-summary">Color Theme</summary>
+              <div class="exp-section-body">
+                <div
+                  class="theme-menu-inline"
+                  id="theme-menu"
+                  role="menu"
+                  aria-label="Color theme"
+                ></div>
+                <div class="theme-picker" id="legacy-theme-picker" hidden></div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Tab 4: About -->
+          <section
+            class="exp-tab-panel"
+            role="tabpanel"
+            id="panel-about"
+            aria-labelledby="tab-about"
+            hidden
+          >
+            <details class="exp-section" data-section-id="overview" open>
+              <summary class="exp-section-summary">Overview</summary>
+              <div class="exp-section-body">
+                <p class="exp-note">
+                  <strong>Gravitic Portals</strong> models energy-conserving 3D portals in a
+                  gravitational potential. A curl-free counter-field enforces potential continuity
+                  across linked portal mouths, eliminating naive free-energy loops.
+                </p>
+                <p class="exp-note">
+                  Sculpt portal positions, orientations, and radii in real time, toggle the counter-field
+                  and gap terms, and inspect effective gravity, counter-field magnitude, or total
+                  potential on a movable 3D slice plane.
+                </p>
+              </div>
+            </details>
+
+            <details class="exp-section" data-section-id="shortcuts" open>
+              <summary class="exp-section-summary">Controls &amp; Shortcuts</summary>
+              <div class="exp-section-body">
+                <p class="exp-note"><kbd class="exp-kbd">Drag</kbd> Orbit 3D camera</p>
+                <p class="exp-note"><kbd class="exp-kbd">Right-drag</kbd> Pan camera</p>
+                <p class="exp-note"><kbd class="exp-kbd">Scroll / Pinch</kbd> Zoom camera</p>
+                <p class="exp-note"><kbd class="exp-kbd">Space</kbd> Pause / run simulation</p>
+                <p class="exp-note">
+                  <kbd class="exp-kbd">S</kbd> or <kbd class="exp-kbd">,</kbd> Toggle settings
+                </p>
+                <p class="exp-note"><kbd class="exp-kbd">H</kbd> Toggle clean / hidden HUD</p>
+                <p class="exp-note"><kbd class="exp-kbd">Ctrl/⌘+V</kbd> Paste config JSON or link</p>
+                <p class="exp-note"><kbd class="exp-kbd">Double-click slider</kbd> Reset parameter</p>
+              </div>
+            </details>
+
+            <details class="exp-section" data-section-id="further-reading" open>
+              <summary class="exp-section-summary">Further Reading</summary>
+              <div class="exp-section-body exp-link-list">
+                <a class="exp-link-row" href="../../companion/gravitic-portals/index.html" target="_blank" rel="noopener">
+                  <span>Overview &amp; Companion Page</span><span class="exp-link-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="exp-link-row" href="./demo/series/index.html" target="_blank" rel="noopener">
+                  <span>Narrated Demo Video Series</span><span class="exp-link-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="exp-link-row" href="../../glossary/index.html" target="_blank" rel="noopener">
+                  <span>Mathematical Glossary</span><span class="exp-link-arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <div class="exp-popup-footer">
+          <button class="exp-btn exp-btn-ghost" id="btn-reset-defaults" type="button">
+            ↺ Defaults
+          </button>
+          <div class="exp-btn-group">
+            <span class="exp-popover-anchor">
+              <button class="exp-btn exp-btn-ghost" id="btn-share-menu" type="button">
+                🔗 Share ▾
+              </button>
+            </span>
+            <span class="exp-popover-anchor">
+              <button class="exp-btn exp-btn-ghost" id="btn-json-menu" type="button">
+                { } JSON ▾
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <div class="exp-resize-handle exp-hide-mobile" data-resize="se" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <script type="module" src="../../js/experiment-ui.js"></script>
     <script type="module" src="./src/app/themeController.js"></script>
     <script type="module" src="./src/app/main.js"></script>
   </body>

@@ -26,17 +26,22 @@ const CANONICAL_IDS = new Set([
 const ALIASES = {
   dark: 'mainMenu',
   slate: 'mainMenu',
-  midnight: 'mainMenu',
+  dim: 'mainMenu',
+  midnight: 'hardcoreMode',
   cosmic: 'mainMenu',
   light: 'newGame',
-  paper: 'newGame',
+  paper: 'questLog',
   ivory: 'newGame',
   classic: 'newGame',
+  tiedye: 'powerUp',
+  candy: 'powerUp',
   highContrast: 'hardcoreMode',
   contrast: 'hardcoreMode',
+  ocean: 'hydroZone',
   blueprint: 'hydroZone',
   aegean: 'hydroZone',
   nile: 'hydroZone',
+  jungle: 'jungleBiome',
   forest: 'jungleBiome',
   emeraldCavern: 'jungleBiome',
   amazonia: 'jungleBiome',
@@ -44,6 +49,9 @@ const ALIASES = {
   ochrePaper: 'questLog',
   matcha: 'powerUp',
   solarpunk: 'powerUp',
+  dusk: 'synthwave',
+  cyberpunk: 'synthwave',
+  sunset: 'synthwave',
   neon: 'synthwave',
   vaporwave: 'synthwave',
   amberCrt: 'lavaLevel',
@@ -65,6 +73,8 @@ const LIGHT_IDS = new Set([
   'rainbowRoad',
   'light',
   'paper',
+  'tiedye',
+  'candy',
   'ivory',
   'classic',
   'terracotta',
@@ -167,7 +177,18 @@ export function createThemeSync({ gameId, themes, onApply, legacyStorageKeys = [
     }
   }
 
+  const hasMathxTheme = typeof window !== 'undefined' && typeof window.setTheme === 'function';
+
   function readInitialChoice() {
+    if (hasMathxTheme) {
+      const root = document.documentElement;
+      return (
+        root.dataset.themeChoice ||
+        root.getAttribute('data-theme') ||
+        safeGet('mathx-theme') ||
+        'dark'
+      );
+    }
     // Support cross-origin ?theme=<id> handoff (e.g. external subdomains).
     const urlTheme = new URLSearchParams(window.location.search).get('theme');
     if (urlTheme) return urlTheme;
@@ -179,17 +200,20 @@ export function createThemeSync({ gameId, themes, onApply, legacyStorageKeys = [
   let currentChoice = 'auto';
   let currentTheme = defaultDark;
 
-  function apply(choice, { persist = false, source = 'game', emit = true } = {}) {
+  function apply(choice, { persist = false, source = 'game', emit = true, preserveDom = false } = {}) {
     currentChoice = choice || 'auto';
     currentTheme = resolveLocalTheme(currentChoice);
     const scheme = isLight(currentTheme) ? 'light' : 'dark';
 
-    const root = document.documentElement;
-    root.setAttribute('data-theme', currentTheme);
-    root.dataset.themeChoice = currentChoice;
-    root.dataset.themeScheme = scheme;
+    if (!preserveDom) {
+      const root = document.documentElement;
+      root.setAttribute('data-theme', currentTheme);
+      root.classList.toggle('theme-light', scheme === 'light');
+      root.dataset.themeChoice = currentChoice;
+      root.dataset.themeScheme = scheme;
+    }
 
-    if (persist) {
+    if (persist && !preserveDom) {
       if (currentChoice === 'auto' || CANONICAL_IDS.has(currentChoice)) {
         safeSet(SITE_STORAGE_KEY, currentChoice);
         safeRemove(overrideKey);
@@ -199,9 +223,9 @@ export function createThemeSync({ gameId, themes, onApply, legacyStorageKeys = [
       }
     }
 
-    onApply(currentTheme, { choice: currentChoice, scheme, source });
+    onApply(currentTheme, { choice: currentChoice, scheme, source, preserveDom });
 
-    if (emit) {
+    if (emit && !preserveDom) {
       document.dispatchEvent(
         new CustomEvent('cognotik:themechange', {
           detail: { choice: currentChoice, theme: currentTheme, scheme, source },
@@ -211,6 +235,14 @@ export function createThemeSync({ gameId, themes, onApply, legacyStorageKeys = [
     return currentTheme;
   }
 
+  // Listen for changes from Math/js/theme.js (`mathx-theme` / `themechange`).
+  const onMathxThemeChange = (ev) => {
+    const detail = ev.detail || {};
+    const nextChoice = detail.theme || 'auto';
+    apply(nextChoice, { persist: false, source: 'mathx', emit: false, preserveDom: true });
+  };
+  document.addEventListener('themechange', onMathxThemeChange);
+
   // Listen for changes from <cognotik-game-bar> or other same-document controllers.
   const onThemeEvent = (ev) => {
     const detail = ev.detail || {};
@@ -219,13 +251,22 @@ export function createThemeSync({ gameId, themes, onApply, legacyStorageKeys = [
     if (nextChoice === 'auto' || CANONICAL_IDS.has(nextChoice)) {
       safeRemove(overrideKey);
     }
-    apply(nextChoice, { persist: false, source: detail.source || 'bar', emit: false });
+    apply(nextChoice, {
+      persist: false,
+      source: detail.source || 'bar',
+      emit: false,
+      preserveDom: hasMathxTheme,
+    });
   };
   document.addEventListener('cognotik:themechange', onThemeEvent);
 
   // Sync across browser tabs.
   const onStorage = (ev) => {
-    if (ev.key === SITE_STORAGE_KEY && ev.newValue) {
+    if (hasMathxTheme && ev.key === 'mathx-theme' && ev.newValue) {
+      if (typeof window.setTheme === 'function') window.setTheme(ev.newValue);
+      return;
+    }
+    if (!hasMathxTheme && ev.key === SITE_STORAGE_KEY && ev.newValue) {
       safeRemove(overrideKey);
       apply(ev.newValue, { persist: false, source: 'storage', emit: false });
     }
@@ -234,7 +275,7 @@ export function createThemeSync({ gameId, themes, onApply, legacyStorageKeys = [
 
   // React to OS color-scheme switches when set to 'auto'.
   const onSchemeChange = () => {
-    if (currentChoice === 'auto') {
+    if (!hasMathxTheme && currentChoice === 'auto') {
       apply('auto', { persist: false, source: 'system', emit: true });
     }
   };
@@ -243,14 +284,23 @@ export function createThemeSync({ gameId, themes, onApply, legacyStorageKeys = [
     else if (darkQuery.addListener) darkQuery.addListener(onSchemeChange);
   }
 
-  migrateLegacy();
-  apply(readInitialChoice(), { persist: false, source: 'boot', emit: false });
+  if (!hasMathxTheme) migrateLegacy();
+  apply(readInitialChoice(), {
+    persist: false,
+    source: hasMathxTheme ? 'mathx-boot' : 'boot',
+    emit: false,
+    preserveDom: hasMathxTheme,
+  });
 
   return {
-    select: (id) => apply(id, { persist: true, source: 'game', emit: true }),
+    select: (id) => {
+      if (hasMathxTheme && window.setTheme(id)) return currentTheme;
+      return apply(id, { persist: true, source: 'game', emit: true });
+    },
     getChoice: () => currentChoice,
     getTheme: () => currentTheme,
     destroy: () => {
+      document.removeEventListener('themechange', onMathxThemeChange);
       document.removeEventListener('cognotik:themechange', onThemeEvent);
       window.removeEventListener('storage', onStorage);
       if (darkQuery) {

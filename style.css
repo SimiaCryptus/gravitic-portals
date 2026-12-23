@@ -1,173 +1,81 @@
-/* Gravitic Portals — ThemeCAD token-driven styles (zero hardcoded color literals) */
+/* Gravitic Portals — experiment-specific overrides only.
+   Core shell, HUD, settings popup, docking, and mobile styles live in
+   Math/css/experiment-ui.css and Math/css/themes.css. */
 
-:root,
-[data-theme-scheme="dark"],
-[data-theme="mainMenu"],
-[data-theme="hardcoreMode"],
-[data-theme="synthwave"],
-[data-theme="hydroZone"],
-[data-theme="jungleBiome"] {
-  color-scheme: dark;
+#viewport-canvas {
+  cursor: grab;
 }
 
-[data-theme-scheme="light"],
-[data-theme="newGame"],
-[data-theme="questLog"],
-[data-theme="powerUp"] {
-  color-scheme: light;
+#viewport-canvas:active {
+  cursor: grabbing;
 }
 
-html,
-body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-  background: var(--color-canvas);
-  color: var(--color-text);
-  font-family: system-ui, -apple-system, sans-serif;
-}
-
-a {
-  color: var(--color-link);
-}
-
-#hud {
-  position: absolute;
-  top: max(12px, var(--cognotik-safe-top, 0px));
-  left: calc(12px + env(safe-area-inset-left, 0px));
-  width: 296px;
-  max-height: calc(100vh - max(12px, var(--cognotik-safe-top, 0px)) - 12px);
-  max-height: calc(100dvh - max(12px, var(--cognotik-safe-top, 0px)) - 12px);
-  overflow: auto;
-  background: color-mix(in oklab, var(--color-surface-1) 90%, transparent);
-  color: var(--color-text);
-  border: 1px solid color-mix(in oklab, var(--color-border) 50%, transparent);
-  backdrop-filter: blur(8px);
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  box-sizing: border-box;
-}
-
-#hud h3 {
-  margin: 10px 0 4px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-brand);
-}
-
-#hud h3:first-child {
-  margin-top: 2px;
-}
-
-#hud label {
+.gp-emitter-params {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin: 3px 0;
-  color: var(--color-text);
+  flex-direction: column;
+  gap: var(--exp-gap-sm, 8px);
 }
 
-#hud input[type="range"] {
-  width: 140px;
-  accent-color: var(--color-brand);
-}
-
-#hud input[type="checkbox"] {
-  accent-color: var(--color-brand);
-}
-
-#hud select {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  border: 1px solid color-mix(in oklab, var(--color-border) 65%, transparent);
-  border-radius: 4px;
-  padding: 2px 6px;
-  font-size: 12px;
-}
-
-#hud .val {
-  width: 44px;
-  text-align: right;
+.gp-stats {
+  white-space: pre-wrap;
+  font-family: var(--exp-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--exp-success, var(--color-success));
+  padding: 8px 10px;
+  border-radius: var(--exp-radius-sm, 6px);
+  background: color-mix(in oklab, var(--exp-surface, var(--color-surface-1)) 75%, transparent);
+  border: 1px solid var(--exp-border, color-mix(in oklab, var(--color-border) 50%, transparent));
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
 }
 
-#hud button {
-  margin: 4px 4px 0 0;
-  padding: 4px 8px;
-  border-radius: 5px;
-  border: 1px solid color-mix(in oklab, var(--color-border) 65%, transparent);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-#hud button:hover {
-  border-color: var(--color-brand);
-  color: var(--color-brand-hover);
-}
-
-#hud button:focus-visible,
-#hud select:focus-visible,
-#hud input:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
-}
-
-#hud .theme-picker {
+/* Standalone fallback theme chips (only shown if ../../js/theme.js is absent) */
+.theme-picker {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
+  gap: 6px;
 }
 
-#hud .theme-chip {
+.theme-picker[hidden] {
+  display: none;
+}
+
+.theme-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   margin: 0;
-  padding: 3px 7px;
+  padding: 4px 8px;
   border-radius: 999px;
-  border: 1px solid color-mix(in oklab, var(--color-border) 60%, transparent);
-  background: var(--color-surface-2);
-  color: var(--color-text);
+  border: 1px solid var(--exp-border, color-mix(in oklab, var(--color-border) 60%, transparent));
+  background: var(--exp-surface-elevated, var(--color-surface-2));
+  color: var(--exp-text, var(--color-text));
   font-size: 11px;
   line-height: 1.2;
   cursor: pointer;
 }
 
-#hud .theme-chip:hover {
-  border-color: var(--color-brand);
+.theme-chip:hover {
+  border-color: var(--exp-accent, var(--color-brand));
 }
 
-#hud .theme-chip[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+.theme-chip[aria-pressed='true'] {
+  border-color: var(--exp-accent, var(--color-brand));
+  background: var(--exp-accent, var(--color-brand));
+  color: var(--exp-on-accent, var(--color-on-accent));
   font-weight: 600;
 }
 
-#hud .theme-swatches {
+.theme-chip .theme-swatches {
   display: inline-flex;
   align-items: center;
   gap: 2px;
 }
 
-#hud .theme-dot {
+.theme-chip .theme-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1px solid color-mix(in oklab, var(--color-border) 50%, transparent);
+  border: 1px solid var(--exp-border, color-mix(in oklab, var(--color-border) 50%, transparent));
   flex-shrink: 0;
-}
-
-#stats {
-  white-space: pre;
-  font-family: ui-monospace, monospace;
-  font-size: 11px;
-  color: var(--color-success);
 }

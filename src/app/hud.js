@@ -1,5 +1,6 @@
 import { yawPitchFromNormal } from '../core/portal.js';
 import { EMITTER_MODES, EMITTER_PARAMS } from '../core/sim/emitter.js';
+
 const getPath = (o, p) => p.split('.').reduce((a, k) => a[k], o);
 const setPath = (o, p, v) => {
   const ks = p.split('.');
@@ -14,107 +15,152 @@ function el(tag, attrs = {}, parent = null) {
   return e;
 }
 
-export function createHud(root, app, handlers) {
-  root.innerHTML = '';
-  const section = (title) => {
-    el('h3', { textContent: title }, root);
-    return root;
+function bindSlider(input, output, initialValue, onInput) {
+  if (!input) {
+    return { set() {}, get: () => Number(initialValue) };
+  }
+  const setVal = (x) => {
+    input.value = String(x);
+    if (output) output.textContent = Number(x).toFixed(2);
   };
-
-  const select = (label, options, value, onChange) => {
-    const l = el('label', { textContent: label }, root);
-    const s = el('select', {}, l);
-    for (const o of options) el('option', { value: o, textContent: o }, s);
-    s.value = value;
-    s.onchange = () => onChange(s.value);
-    return s;
-  };
-  const checkbox = (label, value, onChange) => {
-    const l = el('label', { textContent: label }, root);
-    const c = el('input', { type: 'checkbox', checked: value }, l);
-    c.onchange = () => onChange(c.checked);
-    return c;
-  };
-  const slider = (label, min, max, step, value, onInput, parent = root) => {
-    const l = el('label', { textContent: label }, parent);
-    const r = el('input', { type: 'range', min, max, step, value }, l);
-    const v = el('span', { className: 'val', textContent: Number(value).toFixed(2) }, l);
-    r.oninput = () => {
-      v.textContent = Number(r.value).toFixed(2);
-      onInput(Number(r.value));
-    };
-    return {
-      set(x) {
-        r.value = x;
-        v.textContent = Number(x).toFixed(2);
-      },
-      get: () => Number(r.value),
-    };
-  };
-
-  section('Scene');
-  const presetSel = select(
-    'Preset',
-    Object.keys(handlers.presets),
-    app.presetName,
-    handlers.onPreset
-  );
-  const sourceSel = select(
-    'Field source (viz)',
-    ['runtime', 'reference'],
-    app.fieldSource,
-    handlers.onFieldSource
-  );
-
-  section('Field terms');
-  const disksCb = checkbox('Physical CF (tabulated)', app.terms.disks, (v) =>
-    handlers.onTerms({ disks: v })
-  );
-  const gapCb = checkbox('Gap (0-g) term', app.terms.gap, (v) => handlers.onTerms({ gap: v }));
-
-  section('Visualization');
-  const arrowsCb = checkbox('Arrow grid |E_CF|', app.viz.arrows, (v) =>
-    handlers.onViz({ arrows: v })
-  );
-  const sliceCb = checkbox('Slice plane', app.viz.slice, (v) => handlers.onViz({ slice: v }));
-  const sliceModeSel = select('Slice shows', ['geff', 'ecf', 'phi'], app.viz.sliceMode, (v) =>
-    handlers.onViz({ sliceMode: v })
-  );
-  const sliceOffsetSlider = slider('Slice z offset', -3, 3, 0.05, app.viz.sliceOffset, (v) =>
-    handlers.onViz({ sliceOffset: v })
-  );
-  const streamsCb = checkbox('Rim streamlines', app.viz.streams, (v) =>
-    handlers.onViz({ streams: v })
-  );
-
-  section('Portal');
-  let current = null;
-  const portalSelect = select('Portal', [], '', (id) => {
-    current = id;
-    refreshPortal();
+  setVal(initialValue);
+  input.addEventListener('input', () => {
+    const v = Number(input.value);
+    if (output) output.textContent = v.toFixed(2);
+    onInput(v);
   });
-  const cx = slider('center x', -6, 6, 0.05, 0, () => emitPortal());
-  const cy = slider('center y', -2, 8, 0.05, 0, () => emitPortal());
-  const cz = slider('center z', -6, 6, 0.05, 0, () => emitPortal());
-  const yaw = slider('yaw°', -180, 180, 1, 0, () => emitPortal());
-  const pitch = slider('pitch°', -90, 90, 1, 0, () => emitPortal());
-  const radius = slider('radius', 0.2, 3, 0.05, 1, () => emitPortal());
+  return {
+    set(x, { updateDefault = false } = {}) {
+      setVal(x);
+      if (updateDefault) input.dataset.default = String(x);
+    },
+    get: () => Number(input.value),
+  };
+}
+
+function createDynamicSlider(labelText, min, max, step, value, onInput, parent) {
+  const row = el('label', { className: 'exp-field exp-slider-row' }, parent);
+  el('span', { className: 'exp-field-label', textContent: labelText }, row);
+  const input = el('input', { type: 'range', min, max, step, value }, row);
+  input.dataset.default = String(value);
+  const out = el('output', { className: 'exp-value', textContent: Number(value).toFixed(2) }, row);
+  input.addEventListener('input', () => {
+    const v = Number(input.value);
+    out.textContent = v.toFixed(2);
+    onInput(v);
+  });
+  return {
+    set(x) {
+      input.value = String(x);
+      out.textContent = Number(x).toFixed(2);
+    },
+    get: () => Number(input.value),
+  };
+}
+
+export function createHud(root, app, handlers) {
+  const $ = (sel) => root.querySelector(sel);
+
+  // ── Scene & Field ───────────────────────────────────────────────────────
+  const presetSel = $('#ctrl-preset');
+  if (presetSel) {
+    presetSel.innerHTML = '';
+    for (const name of Object.keys(handlers.presets)) {
+      el('option', { value: name, textContent: name }, presetSel);
+    }
+    presetSel.value = app.presetName;
+    presetSel.addEventListener('change', () => handlers.onPreset(presetSel.value));
+  }
+
+  const sourceSel = $('#ctrl-source');
+  if (sourceSel) {
+    sourceSel.value = app.fieldSource;
+    sourceSel.addEventListener('change', () => handlers.onFieldSource(sourceSel.value));
+  }
+
+  const disksCb = $('#ctrl-disks');
+  if (disksCb) {
+    disksCb.checked = app.terms.disks;
+    disksCb.addEventListener('change', () => handlers.onTerms({ disks: disksCb.checked }));
+  }
+
+  const gapCb = $('#ctrl-gap');
+  if (gapCb) {
+    gapCb.checked = app.terms.gap;
+    gapCb.addEventListener('change', () => handlers.onTerms({ gap: gapCb.checked }));
+  }
+
+  // ── Visuals ─────────────────────────────────────────────────────────────
+  const arrowsCb = $('#ctrl-arrows');
+  if (arrowsCb) {
+    arrowsCb.checked = app.viz.arrows;
+    arrowsCb.addEventListener('change', () => handlers.onViz({ arrows: arrowsCb.checked }));
+  }
+
+  const sliceCb = $('#ctrl-slice');
+  if (sliceCb) {
+    sliceCb.checked = app.viz.slice;
+    sliceCb.addEventListener('change', () => handlers.onViz({ slice: sliceCb.checked }));
+  }
+
+  const sliceModeSel = $('#ctrl-slice-mode');
+  if (sliceModeSel) {
+    sliceModeSel.value = app.viz.sliceMode;
+    sliceModeSel.addEventListener('change', () =>
+      handlers.onViz({ sliceMode: sliceModeSel.value })
+    );
+  }
+
+  const sliceOffsetSlider = bindSlider(
+    $('#ctrl-slice-offset'),
+    $('#val-slice-offset'),
+    app.viz.sliceOffset,
+    (v) => handlers.onViz({ sliceOffset: v })
+  );
+
+  const streamsCb = $('#ctrl-streams');
+  if (streamsCb) {
+    streamsCb.checked = app.viz.streams;
+    streamsCb.addEventListener('change', () => handlers.onViz({ streams: streamsCb.checked }));
+  }
+
+  // ── Portal Geometry ─────────────────────────────────────────────────────
+  let current = null;
   let portals = [];
+
+  const portalSelect = $('#ctrl-portal');
+  if (portalSelect) {
+    portalSelect.addEventListener('change', () => {
+      current = portalSelect.value;
+      refreshPortal();
+    });
+  }
+
+  const cx = bindSlider($('#ctrl-portal-x'), $('#val-portal-x'), 0, () => emitPortal());
+  const cy = bindSlider($('#ctrl-portal-y'), $('#val-portal-y'), 0, () => emitPortal());
+  const cz = bindSlider($('#ctrl-portal-z'), $('#val-portal-z'), 0, () => emitPortal());
+  const yaw = bindSlider($('#ctrl-portal-yaw'), $('#val-portal-yaw'), 0, () => emitPortal());
+  const pitch = bindSlider($('#ctrl-portal-pitch'), $('#val-portal-pitch'), 0, () => emitPortal());
+  const radius = bindSlider($('#ctrl-portal-radius'), $('#val-portal-radius'), 1, () =>
+    emitPortal()
+  );
 
   function findPortal() {
     return portals.find((p) => String(p.id) === String(current));
   }
+
   function refreshPortal() {
     const p = findPortal();
     if (!p) return;
     const yp = yawPitchFromNormal(p.normal);
-    cx.set(p.center.x);
-    cy.set(p.center.y);
-    cz.set(p.center.z);
-    yaw.set(yp.yaw);
-    pitch.set(yp.pitch);
-    radius.set(p.radius);
+    cx.set(p.center.x, { updateDefault: true });
+    cy.set(p.center.y, { updateDefault: true });
+    cz.set(p.center.z, { updateDefault: true });
+    yaw.set(yp.yaw, { updateDefault: true });
+    pitch.set(yp.pitch, { updateDefault: true });
+    radius.set(p.radius, { updateDefault: true });
   }
+
   function emitPortal() {
     const p = findPortal();
     if (!p) return;
@@ -126,21 +172,57 @@ export function createHud(root, app, handlers) {
     });
   }
 
-  section('Particles');
-  const modeSel = select('Mode', EMITTER_MODES, 'fountain', (m) => handlers.onEmitterMode(m));
-  const paramBox = el('div', {}, root);
-  const row = el('div', {}, root);
-  el('button', { textContent: 'Burst ×100', onclick: handlers.onBurst }, row);
-  el('button', { textContent: 'Clear', onclick: handlers.onClear }, row);
-  el('button', { textContent: 'Pause / Run', onclick: handlers.onTogglePause }, row);
+  // ── Particles & Action Buttons ──────────────────────────────────────────
+  const modeSel = $('#ctrl-emitter-mode');
+  if (modeSel) {
+    modeSel.innerHTML = '';
+    for (const m of EMITTER_MODES) {
+      el('option', { value: m, textContent: m }, modeSel);
+    }
+    modeSel.value = 'fountain';
+    modeSel.addEventListener('change', () => handlers.onEmitterMode(modeSel.value));
+  }
 
-  section('Stats');
-  const stats = el('div', { id: 'stats' }, root);
+  const paramBox = $('#emitter-params');
+  const pauseHudBtn = $('#btn-pause');
+  const pausePanelBtn = $('#btn-panel-pause');
 
+  function updatePauseButtons(paused) {
+    if (pauseHudBtn) {
+      pauseHudBtn.innerHTML = paused
+        ? '▶ <span class="exp-hide-mobile">Run</span>'
+        : '⏸ <span class="exp-hide-mobile">Pause</span>';
+      pauseHudBtn.setAttribute('aria-pressed', String(paused));
+    }
+    if (pausePanelBtn) {
+      pausePanelBtn.textContent = paused ? 'Run' : 'Pause';
+    }
+  }
+  updatePauseButtons(app.paused);
+
+  for (const btn of [$('#btn-burst'), $('#btn-panel-burst')]) {
+    btn?.addEventListener('click', () => handlers.onBurst?.());
+  }
+  for (const btn of [$('#btn-clear'), $('#btn-panel-clear')]) {
+    btn?.addEventListener('click', () => handlers.onClear?.());
+  }
+  for (const btn of [pauseHudBtn, pausePanelBtn]) {
+    btn?.addEventListener('click', () => handlers.onTogglePause?.());
+  }
+
+  $('#btn-reset-camera')?.addEventListener('click', () => handlers.onResetCamera?.());
+  $('#btn-reset-defaults')?.addEventListener('click', () => handlers.onResetDefaults?.());
+
+  // ── Telemetry & Stats ───────────────────────────────────────────────────
+  const stats = $('#stats');
+  const telemetry = $('#telemetry');
+
+  // ── Standalone Theme Picker Fallback (when ../../js/theme.js is absent) ─
   const themeChips = new Map();
-  if (handlers.themes && handlers.themes.length) {
-    section('Theme');
-    const picker = el('div', { className: 'theme-picker' }, root);
+  const legacyPicker = $('#legacy-theme-picker');
+  const hasMathxTheme = typeof window !== 'undefined' && typeof window.setTheme === 'function';
+  if (!hasMathxTheme && legacyPicker && handlers.themes && handlers.themes.length) {
+    legacyPicker.hidden = false;
     for (const t of handlers.themes) {
       const btn = el(
         'button',
@@ -150,7 +232,7 @@ export function createHud(root, app, handlers) {
           title: t.label,
           onclick: () => handlers.onTheme?.(t.id),
         },
-        picker
+        legacyPicker
       );
       btn.dataset.themeId = t.id;
       btn.setAttribute('aria-pressed', String(t.id === handlers.themeId));
@@ -167,15 +249,19 @@ export function createHud(root, app, handlers) {
 
   return {
     syncControls(state) {
-      presetSel.value = state.presetName;
-      sourceSel.value = state.fieldSource;
-      disksCb.checked = state.terms.disks;
-      gapCb.checked = state.terms.gap;
-      arrowsCb.checked = state.viz.arrows;
-      sliceCb.checked = state.viz.slice;
-      sliceModeSel.value = state.viz.sliceMode;
+      if (presetSel) presetSel.value = state.presetName;
+      if (sourceSel) sourceSel.value = state.fieldSource;
+      if (disksCb) disksCb.checked = state.terms.disks;
+      if (gapCb) gapCb.checked = state.terms.gap;
+      if (arrowsCb) arrowsCb.checked = state.viz.arrows;
+      if (sliceCb) sliceCb.checked = state.viz.slice;
+      if (sliceModeSel) sliceModeSel.value = state.viz.sliceMode;
       sliceOffsetSlider.set(state.viz.sliceOffset);
-      streamsCb.checked = state.viz.streams;
+      if (streamsCb) streamsCb.checked = state.viz.streams;
+      updatePauseButtons(state.paused);
+    },
+    setPaused(paused) {
+      updatePauseButtons(paused);
     },
     setTheme(id) {
       for (const [chipId, btn] of themeChips) {
@@ -184,26 +270,32 @@ export function createHud(root, app, handlers) {
     },
     setPortals(list) {
       portals = list;
+      if (!portalSelect) return;
       portalSelect.innerHTML = '';
-      for (const p of list)
+      for (const p of list) {
         el(
           'option',
           { value: String(p.id), textContent: `portal ${p.id} → ${p.linkId}` },
           portalSelect
         );
+      }
       if (!findPortal()) current = list.length ? String(list[0].id) : null;
       portalSelect.value = current ?? '';
       refreshPortal();
     },
     setStats(text) {
-      stats.textContent = text;
+      if (stats) stats.textContent = text;
+    },
+    setTelemetry(text) {
+      if (telemetry) telemetry.textContent = text;
     },
     setEmitter(emitter) {
-      modeSel.value = emitter.mode;
+      if (modeSel) modeSel.value = emitter.mode;
+      if (!paramBox) return;
       paramBox.innerHTML = '';
       const specs = [...EMITTER_PARAMS.common, ...EMITTER_PARAMS[emitter.mode]];
       for (const s of specs) {
-        slider(
+        createDynamicSlider(
           s.label,
           s.min,
           s.max,

@@ -4,7 +4,7 @@ import { PRESETS } from '../core/presets.js';
 import { createWorldFromLevel } from '../core/level.js';
 import { normalFromYawPitch, defaultUp } from '../core/portal.js';
 import { createEmitter, EMITTER_MODES } from '../core/sim/emitter.js';
-import { createUrlSettings, parsers } from '../urlSettings.js';
+import { createExperimentConfig } from '../../../../js/experiment-config.js';
 import { solveReferencePairs } from '../core/field/reference.js';
 import { decodeTable } from '../core/field/table.js';
 import { PortalMeshes } from '../render/portalMesh.js';
@@ -22,16 +22,35 @@ import {
 
 const initialPalette = getScenePalette();
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(window.devicePixelRatio);
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
+const stageEl = document.getElementById('stage') || document.body;
+const canvasEl = document.getElementById('viewport-canvas');
+const renderer = new THREE.WebGLRenderer({
+  canvas: canvasEl || undefined,
+  antialias: true,
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+if (!canvasEl) {
+  renderer.domElement.className = 'exp-canvas';
+  stageEl.appendChild(renderer.domElement);
+}
+
+const initWidth = Math.max(1, stageEl.clientWidth || window.innerWidth);
+const initHeight = Math.max(1, stageEl.clientHeight || window.innerHeight);
+renderer.setSize(initWidth, initHeight, false);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color().setRGB(...initialPalette.canvas.lin);
-const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.05, 500);
+const camera = new THREE.PerspectiveCamera(55, initWidth / initHeight, 0.05, 500);
 camera.position.set(6, 4, 8);
 const controls = createOrbitControls(camera, renderer.domElement);
+
+function resetCamera() {
+  camera.position.set(6, 4, 8);
+  controls.target.set(0, 1.25, 0);
+  controls.update();
+  expConfig?.notifyChange();
+  window.ExperimentUI?.toast('Camera reset');
+}
 
 function buildGrid(palette) {
   const major = new THREE.Color().setRGB(...palette.gridMajor.lin);
@@ -49,78 +68,136 @@ const fieldViz = new FieldViz(scene, initialPalette);
 const particlesView = new ParticlesView(scene, initialPalette);
 
 const presetNames = Object.keys(PRESETS);
-const boolSerializer = (v) => (v ? '1' : '0');
 
-const urlSettings = createUrlSettings({
-  schema: {
-    preset: { default: 'floor-ceiling', parse: parsers.enumOf(presetNames, 'floor-ceiling') },
-    source: { default: 'runtime', parse: parsers.enumOf(['runtime', 'reference'], 'runtime') },
-    disks: { default: true, parse: parsers.bool, serialize: boolSerializer },
-    gap: { default: true, parse: parsers.bool, serialize: boolSerializer },
-    arrows: { default: true, parse: parsers.bool, serialize: boolSerializer },
-    slice: { default: true, parse: parsers.bool, serialize: boolSerializer },
-    sliceMode: { default: 'geff', parse: parsers.enumOf(['geff', 'ecf', 'phi'], 'geff') },
-    sliceOffset: {
-      default: 0,
-      parse: parsers.float(-3, 3, 0),
-      serialize: (v) =>
-        Number(v)
-          .toFixed(2)
-          .replace(/\.?0+$/, '') || '0',
-      equals: (a, b) => Math.abs(Number(a) - Number(b)) < 1e-4,
-    },
-    streams: { default: true, parse: parsers.bool, serialize: boolSerializer },
-    emitter: { default: '', parse: parsers.enumOf(EMITTER_MODES, '') },
-    paused: { default: false, parse: parsers.bool, serialize: boolSerializer },
+const CONFIG_SCHEMA = {
+  preset: { type: 'enum', options: presetNames, default: 'floor-ceiling', structural: true },
+  source: { type: 'enum', options: ['runtime', 'reference'], default: 'runtime' },
+  disks: { type: 'bool', default: true },
+  gap: { type: 'bool', default: true },
+  arrows: { type: 'bool', default: true },
+  slice: { type: 'bool', default: true },
+  sliceMode: { type: 'enum', options: ['geff', 'ecf', 'phi'], default: 'geff' },
+  sliceOffset: { type: 'float', min: -3, max: 3, precision: 2, default: 0 },
+  streams: { type: 'bool', default: true },
+  emitter: { type: 'enum', options: ['', ...EMITTER_MODES], default: '' },
+  paused: { type: 'bool', default: false },
+  camera: {
+    type: 'json',
+    category: 'camera',
+    default: { pos: [6, 4, 8], target: [0, 1.25, 0] },
   },
-});
+};
 
-const initialUrl = urlSettings.read();
+const CONFIG_PRESETS = Object.fromEntries(
+  presetNames.map((name) => [
+    name,
+    {
+      label: name,
+      params: { preset: name },
+    },
+  ])
+);
+
+let expConfig = null;
 
 const app = {
-  presetName: initialUrl.preset,
+  presetName: 'floor-ceiling',
   world: null,
   emitter: null,
-  paused: initialUrl.paused,
-  fieldSource: initialUrl.source,
+  paused: false,
+  fieldSource: 'runtime',
   table: null,
   reference: null,
   referenceVersion: -1,
   vizVersion: -1,
   vizDirty: true,
   viz: {
-    arrows: initialUrl.arrows,
-    slice: initialUrl.slice,
-    sliceMode: initialUrl.sliceMode,
-    sliceOffset: initialUrl.sliceOffset,
-    streams: initialUrl.streams,
+    arrows: true,
+    slice: true,
+    sliceMode: 'geff',
+    sliceOffset: 0,
+    streams: true,
   },
-  terms: { disks: initialUrl.disks, gap: initialUrl.gap },
+  terms: { disks: true, gap: true },
 };
 
 function defaultEmitterModeFor(presetName) {
   return PRESETS[presetName]?.emitter?.mode || 'fountain';
 }
 
-function syncUrl(opts) {
+function getConfigState() {
   const mode = app.emitter?.mode || defaultEmitterModeFor(app.presetName);
   const emitterOverride = mode === defaultEmitterModeFor(app.presetName) ? '' : mode;
-  urlSettings.write(
-    {
-      preset: app.presetName,
-      source: app.fieldSource,
-      disks: app.terms.disks,
-      gap: app.terms.gap,
-      arrows: app.viz.arrows,
-      slice: app.viz.slice,
-      sliceMode: app.viz.sliceMode,
-      sliceOffset: app.viz.sliceOffset,
-      streams: app.viz.streams,
-      emitter: emitterOverride,
-      paused: app.paused,
+  return {
+    preset: app.presetName,
+    source: app.fieldSource,
+    disks: app.terms.disks,
+    gap: app.terms.gap,
+    arrows: app.viz.arrows,
+    slice: app.viz.slice,
+    sliceMode: app.viz.sliceMode,
+    sliceOffset: app.viz.sliceOffset,
+    streams: app.viz.streams,
+    emitter: emitterOverride,
+    paused: app.paused,
+    camera: {
+      pos: [
+        Math.round(camera.position.x * 100) / 100,
+        Math.round(camera.position.y * 100) / 100,
+        Math.round(camera.position.z * 100) / 100,
+      ],
+      target: [
+        Math.round(controls.target.x * 100) / 100,
+        Math.round(controls.target.y * 100) / 100,
+        Math.round(controls.target.z * 100) / 100,
+      ],
     },
-    opts
-  );
+  };
+}
+
+function applyConfigState(next, { structural } = {}) {
+  app.fieldSource = next.source;
+  app.paused = next.paused;
+  app.terms.disks = next.disks;
+  app.terms.gap = next.gap;
+  app.viz.arrows = next.arrows;
+  app.viz.slice = next.slice;
+  app.viz.sliceMode = next.sliceMode;
+  app.viz.sliceOffset = next.sliceOffset;
+  app.viz.streams = next.streams;
+
+  if (!app.world || structural || next.preset !== app.presetName) {
+    loadPreset(next.preset);
+  } else {
+    app.world.fieldSystem.setTerms(app.terms);
+  }
+
+  const targetMode = next.emitter || defaultEmitterModeFor(app.presetName);
+  if (app.emitter && app.emitter.mode !== targetMode) {
+    app.emitter.setMode(targetMode);
+    hud.setEmitter(app.emitter);
+  }
+
+  if (next.camera && typeof next.camera === 'object') {
+    if (
+      Array.isArray(next.camera.pos) &&
+      next.camera.pos.length === 3 &&
+      next.camera.pos.every(Number.isFinite)
+    ) {
+      camera.position.set(next.camera.pos[0], next.camera.pos[1], next.camera.pos[2]);
+    }
+    if (
+      Array.isArray(next.camera.target) &&
+      next.camera.target.length === 3 &&
+      next.camera.target.every(Number.isFinite)
+    ) {
+      controls.target.set(next.camera.target[0], next.camera.target[1], next.camera.target[2]);
+    }
+    controls.update();
+  }
+
+  hud.syncControls(app);
+  app.vizDirty = true;
 }
 
 function loadPreset(name) {
@@ -157,33 +234,48 @@ function currentSampler() {
   };
 }
 
-const hud = createHud(document.getElementById('hud'), app, {
+function togglePause() {
+  app.paused = !app.paused;
+  hud.setPaused(app.paused);
+  expConfig?.notifyChange();
+}
+
+function resetDefaults() {
+  const prevPreset = app.presetName;
+  expConfig?.resetDefaults({ push: true });
+  if (prevPreset === 'floor-ceiling') {
+    loadPreset('floor-ceiling');
+    hud.syncControls(app);
+  }
+}
+
+const uiRoot = document.getElementById('app') || document.body;
+const hud = createHud(uiRoot, app, {
   presets: PRESETS,
   themes,
   themeId: getCurrentThemeId(),
   onTheme: (id) => themeSync.select(id),
   onPreset: (name) => {
-    loadPreset(name);
-    syncUrl({ push: true });
+    expConfig?.applyPreset(name, { push: true });
   },
   onFieldSource: (s) => {
     app.fieldSource = s;
     app.vizDirty = true;
-    syncUrl();
+    expConfig?.notifyChange();
   },
   onTerms: (t) => {
     Object.assign(app.terms, t);
-    app.world.fieldSystem.setTerms(t);
-    syncUrl();
+    app.world?.fieldSystem.setTerms(t);
+    expConfig?.notifyChange();
   },
   onViz: (v) => {
     Object.assign(app.viz, v);
     app.vizDirty = true;
-    syncUrl();
+    expConfig?.notifyChange();
   },
   onPortalEdit: (id, e) => {
     const normal = normalFromYawPitch(e.yaw, e.pitch);
-    app.world.fieldSystem.updatePortal(id, {
+    app.world?.fieldSystem.updatePortal(id, {
       center: e.center,
       normal,
       up: defaultUp(normal),
@@ -191,16 +283,15 @@ const hud = createHud(document.getElementById('hud'), app, {
     });
   },
   onEmitterMode: (m) => {
-    app.emitter.setMode(m);
+    app.emitter?.setMode(m);
     hud.setEmitter(app.emitter);
-    syncUrl();
+    expConfig?.notifyChange();
   },
-  onBurst: () => app.emitter.burst(app.world, 100),
-  onClear: () => app.world.clearParticles(),
-  onTogglePause: () => {
-    app.paused = !app.paused;
-    syncUrl();
-  },
+  onBurst: () => app.world && app.emitter?.burst(app.world, 100),
+  onClear: () => app.world?.clearParticles(),
+  onTogglePause: togglePause,
+  onResetCamera: resetCamera,
+  onResetDefaults: resetDefaults,
 });
 
 onPaletteChange((palette, entry) => {
@@ -219,38 +310,43 @@ onPaletteChange((palette, entry) => {
   hud.setTheme(entry.id);
 });
 
-loadPreset(app.presetName);
-if (initialUrl.emitter && app.emitter.mode !== initialUrl.emitter) {
-  app.emitter.setMode(initialUrl.emitter);
-  hud.setEmitter(app.emitter);
-}
+controls.addEventListener('end', () => expConfig?.notifyChange());
 
-urlSettings.onNavigate((next) => {
-  app.fieldSource = next.source;
-  app.paused = next.paused;
-  app.terms.disks = next.disks;
-  app.terms.gap = next.gap;
-  app.viz.arrows = next.arrows;
-  app.viz.slice = next.slice;
-  app.viz.sliceMode = next.sliceMode;
-  app.viz.sliceOffset = next.sliceOffset;
-  app.viz.streams = next.streams;
-
-  if (next.preset !== app.presetName) {
-    loadPreset(next.preset);
-  } else {
-    app.world.fieldSystem.setTerms(app.terms);
-  }
-
-  const targetMode = next.emitter || defaultEmitterModeFor(app.presetName);
-  if (app.emitter.mode !== targetMode) {
-    app.emitter.setMode(targetMode);
-    hud.setEmitter(app.emitter);
-  }
-
-  hud.syncControls(app);
-  app.vizDirty = true;
+expConfig = createExperimentConfig({
+  slug: 'gravitic-portals',
+  version: 1,
+  schema: CONFIG_SCHEMA,
+  presets: CONFIG_PRESETS,
+  getState: getConfigState,
+  applyState: applyConfigState,
+  isRunning: () => !app.paused,
+  onVisibilityPause: () => {
+    app.paused = true;
+    hud.setPaused(true);
+  },
+  onVisibilityResume: () => {
+    app.paused = false;
+    hud.setPaused(false);
+    last = performance.now();
+  },
+  onLaunchFlags: ({ autoplay, warmup }) => {
+    if (warmup > 0 && app.world) {
+      const steps = Math.min(warmup, 2000);
+      for (let i = 0; i < steps; i++) {
+        app.emitter?.step(app.world);
+        app.world.step();
+      }
+    }
+    if (autoplay === true) {
+      app.paused = false;
+      hud.setPaused(false);
+    } else if (autoplay === false) {
+      app.paused = true;
+      hud.setPaused(true);
+    }
+  },
 });
+
 // Batch-generated field table (npm run tabulate). Without it, pairs are solved directly.
 // Lazy-load after first user interaction so initial page load stays fast and lightweight.
 let fieldTableRequested = false;
@@ -271,11 +367,28 @@ for (const evt of ['pointerdown', 'keydown', 'wheel', 'change']) {
   window.addEventListener(evt, loadFieldTable, { once: true, passive: true });
 }
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+  e.preventDefault();
+  togglePause();
 });
+
+function resizeStage() {
+  const w = Math.max(1, stageEl.clientWidth || window.innerWidth);
+  const h = Math.max(1, stageEl.clientHeight || window.innerHeight);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+}
+
+if (typeof ResizeObserver === 'function' && stageEl !== document.body) {
+  const ro = new ResizeObserver(resizeStage);
+  ro.observe(stageEl);
+}
+window.addEventListener('resize', resizeStage);
 
 let last = performance.now();
 let acc = 0;
@@ -284,10 +397,11 @@ let fps = 60;
 
 function frame(now) {
   requestAnimationFrame(frame);
+  const world = app.world;
+  if (!world) return;
   const dtF = Math.min(0.1, (now - last) / 1000);
   last = now;
   fps = fps * 0.95 + (dtF > 0 ? 1 / dtF : 60) * 0.05;
-  const world = app.world;
 
   if (!app.paused) {
     acc += dtF;
@@ -334,6 +448,9 @@ function frame(now) {
       `fps ${fps.toFixed(0)}  t=${world.time.toFixed(1)}s\n` +
         `particles ${world.particles.length}  crossings ${crossings}\n` +
         `max ΔE (sample) ${sample.length ? maxGain.toFixed(4) : '—'}\n${center}`
+    );
+    hud.setTelemetry(
+      `${fps.toFixed(0)} fps · ${world.particles.length} pts · ${crossings} xings`
     );
   }
 
