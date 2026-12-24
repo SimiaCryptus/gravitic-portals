@@ -1,79 +1,83 @@
 # Gravitic Portals
 
-_What if a portal were not a shortcut through space, but a rule about gravity itself?_
+_An interactive 3D physics lab exploring energy-conserving portals in a gravitational field — where linking two circular apertures bends gravity itself into a conservative Correcting Field instead of creating perpetual-motion loops._
 
-This is a math-and-physics explorer. It lets you place pairs of circular portals in a room and watch how gravity reshapes itself around them. It is the non-gamified version of the idea: there are no levels, scores or enemies. There is only the field, and you are free to poke at it.
-
----
-
-## The Short Version
-
-In most portal games, a portal is a doorway. Step through one and you come out of the other. That works until gravity gets involved. Put one portal in the floor and another in the ceiling directly above it. Fall through the floor, and you reappear at the ceiling still falling. You speed up, fall again, and speed up again. Energy appears from nowhere, forever.
-
-This project avoids that problem with a different idea. A portal is a promise that two circular patches of space sit at the **same gravitational potential**. Potential is the quantity that gravity "rolls downhill" on: gravity always points in the direction the potential falls fastest. If the two patches are forced to agree, the surrounding space has to bend its gravity to make that possible. That bending is called the **Correcting Field**.
-
-Because the whole thing comes from a single potential, no closed loop can ever gain energy. A free-energy loop is not forbidden by a rule added on top. It is mathematically impossible.
+This is the **non-gamified math-and-physics explorer** (`fork.md`): there are no levels, scores, or enemies — only a deterministic 3D gravitational potential solver, live field visualizers, and test particles you can probe in real time.
 
 ---
 
-## Background
+## What You're Seeing (Quick Visual Guide)
 
-The mathematics is not new. A potential held at fixed values on surfaces is the setting for classical electrostatics. Two parallel metal disks held at opposite voltages form a **disk capacitor**, a problem studied since the 19th century. Away from any mass, gravitational and electric potentials obey the same equation (Laplace's equation), so two hundred years of electrostatics apply directly. We are borrowing that toolbox and relabelling it.
-
-The tool therefore leans on well-understood behaviour:
-
-- **Between two facing disks** the field runs straight between them and nearly cancels ordinary gravity.
-- **At the rims** the field spikes sharply, the same effect that makes lightning rods work.
-- **Far away** the pair looks like a weak dipole, and gravity is barely disturbed.
+- **Translucent Portal Disks & Normal Arrows:** Linked circular apertures (`Portal A` and `Portal B`) with front-facing normal arrows. Portals are one-sided: test particles cross from front to back and emerge from the front of the partner disk.
+- **Glowing Portal Rims:** Sharp boundaries where the Correcting Field concentrates (the gravitational analog of sharp-edge electric fields on a conductor).
+- **3D Arrow Grid (`|E_CF|`) & Rim Streamlines:** Vectors and integral curves showing the direction and strength of the portal-induced Correcting Field $\mathbf{E}_{\text{CF}}$ alone.
+- **Movable Slice Plane (`geff`, `ecf`, `phi`):** A live cross-section heatmap showing total effective gravity $\|\mathbf{g}_{\text{eff}}\|$, counter-field strength $\|\mathbf{E}_{\text{CF}}\|$, or total scalar potential $\Phi$.
+- **Test Particles & Live Telemetry:** Deterministic point masses colored by crossing history and speed. `Scene → Live Telemetry` tracks `max ΔE (sample)`, confirming that energy stays conserved across repeated portal loops.
 
 ---
 
-## What You See and Do
+## Try These First (3 Signature Recipes)
 
-The interface is a 3D view you can orbit around, with a control panel at the side.
+Open **⚙ Settings** (`S` or `,`) to try these three setups immediately in the live 3D canvas:
 
-**In the scene**
-
-- Translucent portal disks with a glowing rim.
-- Optional views of the field: arrows coloured by strength, a movable slice showing a heat map of the potential or the total gravity, and streamlines flowing around the rims.
-- A swarm of small test particles that fall through the field and pass through the portals, so you can see where gravity actually sends things.
-
-**In the panel**
-
-- Drag portals, rotate them, and change their radius.
-- Presets: floor-to-ceiling, wall-to-wall, a 45° tilt, and unequal radii.
-- Switches to show or hide each part of the field (the gap, the rim and the far field).
-- Switches to compare the fast approximate model with a slow, accurate reference calculation.
-- A running readout of particle energy. It stays steady, which is the point.
+| Recipe | Settings | What to Watch For |
+| --- | --- | --- |
+| **1. The Calm Chamber** | `Scene → Preset = floor-ceiling`, both `Field Terms` **on**, click **✦ Burst ×100** | A dark, near-0-g pocket forms between the floor and ceiling disks (`\|g_eff\| ≈ 0.000 m/s²` at midpoint), and `max ΔE (sample)` stays near `0.0000` even after hundreds of crossings. |
+| **2. Physical Capacitor vs. 0-g Ramp** | On `floor-ceiling`, uncheck `Scene → Field Terms → Gap (0-g) term`, then toggle `Field source (viz)` between `runtime` and `reference` | Reveals that a pure harmonic Laplace solution cancels only part of gravity at $h = 2R$, and shows how closely the fast tabulated BEM model matches the live reference solver. |
+| **3. Asymmetric Slingshot & Scaling** | `Scene → Preset = unequal-radii`, `Visuals → Slice shows = ecf` | The smaller ceiling disk ($R = 0.7\text{ m}$, $\lambda = 0.50$) develops a brighter rim spike and focuses incoming floor-portal particles into a tighter beam on exit. |
 
 ---
 
-## What Falls Out of the Theory
+## How It Works (Intuition & Core Math)
 
-- **The calm chamber.** A floor portal and a ceiling portal create a region between them where the Correcting Field cancels gravity. It is not gravity "switched off". The field actively opposes it, so the space behaves like a neutral-buoyancy tank. How well gravity cancels depends on how far apart the portals are compared with their size.
-- **Dangerous edges.** The rim of every portal is a zone of intense gravity, while the middle is calm. The tool clamps the rim at a small distance so the numbers stay finite.
-- **Scale change.** If the two portals have different radii, the map between them must include a scale factor. Anything passing through is shrunk or enlarged. This is a geometric consequence, not an added power-up. It also raises real questions about momentum and energy. The project treats these honestly, as open problems with several candidate rules.
+In most portal games, placing one portal on the floor and another on the ceiling creates a free-energy loop: falling objects accelerate forever. **Gravitic Portals** eliminates that paradox by defining gravity from a single-valued scalar potential $\Phi(\mathbf{x})$ and treating each portal pair as a **Dirichlet boundary condition** requiring linked points to share the same total potential:
 
----
+$$\Phi(\mathbf{x}) = \Phi_0(\mathbf{x}) + \Phi_c(\mathbf{x}), \qquad \Phi(\mathbf{x}) = \Phi(T(\mathbf{x})) \quad \forall \mathbf{x} \in D_A$$
 
-## Why It Is Interesting
+Here $\Phi_0(\mathbf{x}) = g y$ is uniform ambient gravity ($g = 9.81\text{ m/s}^2$) and $\Phi_c$ is the harmonic **Correcting Field** potential ($\nabla^2 \Phi_c = 0$ away from the disks), mathematically identical to the electrostatic potential of two charged circular metal plates (a disk capacitor). Total effective gravity is its exact gradient:
 
-- It shows a game-style "impossible" mechanic resting on real physics.
-- It makes an abstract object, a scalar potential field, something you can look at and push around.
-- It has honest limits. The simple formulas only approximate the true field, and the tool measures how well. To address this, the field is precomputed from an accurate numerical solution and then looked up quickly. Unequal portals and overlapping pairs are known to be rougher, and the project says so.
-- It is deterministic: the same setup always produces the same field, so results can be shared and reproduced.
+$$\mathbf{g}_{\text{eff}}(\mathbf{x}) = -\nabla \Phi(\mathbf{x}) = \mathbf{g}_0 + \mathbf{E}_{\text{CF}}(\mathbf{x}), \qquad \oint \mathbf{g}_{\text{eff}} \cdot d\mathbf{l} = 0$$
 
----
+Because $\mathbf{g}_{\text{eff}}$ is strictly conservative, no closed loop through any number of portals can gain net energy. At runtime, the app normalizes arbitrary portal pairs into a 5-parameter canonical space $(d, \psi, \theta, \phi, \lambda)$ and interpolates a precomputed 6,720-configuration softened boundary-element table (`assets/field-table.bin`), with a direct LU solve fallback and an optional conservative coaxial zero-g gap ramp.
 
-## Who Might Find It Useful
-
-- **Students and teachers** of electromagnetism, potential theory or classical mechanics, who want a concrete example of boundary-value problems, conservative fields and the disk capacitor.
-- **Curious people** who enjoy "what if" physics and want to see why naive portal gravity breaks.
-- **Game and level designers** thinking about physics-based mechanics, who want to understand the field model before it is turned into gameplay.
-- **Science communicators** looking for visual material on potentials, field lines and edge singularities.
+For step-by-step intuition, UI decoding, and 5 browser labs, read the [Background & Guided Exploration](docs/education/01-background.md). For full derivations, parameter defaults, and a prose-vs.-code audit, read [Algorithm & Mathematical Specification](docs/algorithm-and-math.md).
 
 ---
 
-## Status and Related Ideas
+## Documentation & Exploration Map
 
-This is an experiment under active development. A separate gamified direction, **Equipotential**, drops the portals entirely. In it, the walls of a room hold chosen potentials and the player solves puzzles by predicting and riding the resulting gravity. This version stays on the exploratory, non-game side.
+| Resource | Audience | Description |
+| --- | --- | --- |
+| [Background & Guided Exploration](docs/education/01-background.md) | Students & curious readers | Intuition, disk-capacitor analogy, Visual Vocabulary, Control Panel Decoder, and 5 Predict → Observe → Explain browser labs |
+| [Algorithm & Mathematical Specification](docs/algorithm-and-math.md) | Engineers & researchers | Formal equations, 5D canonicalization & 7 modes, softened-BEM solver, velocity-Verlet + crossing math, full parameter table, and discrepancy audit |
+| [Narrated Demo Video Series](demo/series/index.html) | Visual learners | Multi-episode narrated Playwright walkthrough covering the calm chamber, field slices, presets, live sculpting, and emitters |
+| [Mathematical Glossary](../../glossary/index.html) | All readers | Site-wide terminology reference for potential theory, Laplace's equation, conservative fields, and numerical integration |
+
+### Historical Scratchpads & Design Notes
+
+The original author notes are preserved for provenance (not user-facing documentation; see the [Discrepancy Audit](docs/algorithm-and-math.md#8-discrepancy-audit-vs-ideamd--equipotential_ideamd) for where the live code diverged):
+
+- [`idea.md`](idea.md) — Original field-theoretic game-design pitch (three-piece heuristic model, 0-g chambers, variable-radius scaling).
+- [`plan.md`](plan.md) — Phased implementation plan and Risks R1–R9 documenting the evolution to the 5D tabulated BEM solver.
+- [`fork.md`](fork.md) — Scope note establishing this copy as the non-gamified math/physics explorer.
+- [`Equipotential_idea.md`](Equipotential_idea.md) — Separate gamified puzzle-game spin-off concept (voxel grid with energized wall plates and no portals).
+
+---
+
+## Running Locally & Tests
+
+Requires Node.js $\ge 18$ (zero runtime bundler; Three.js is loaded via import map in `index.html`).
+
+```bash
+# Serve the interactive 3D explorer locally
+npm run serve
+
+# Run the headless physics, conservation, crossing, and determinism test suite
+npm test
+
+# Run a deterministic headless scenario and export particle trajectories to CSV
+node test/run-scenario.js levels/floor-ceiling.json --steps 2000 --out out.csv
+
+# Regenerate the 6,720-configuration precomputed field table (assets/field-table.bin)
+npm run tabulate
+```
