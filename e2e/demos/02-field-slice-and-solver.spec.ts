@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import {
-  demoSelect,
+  closeSettings,
+  demoSelectControl,
   demoSetCheckbox,
   demoSweepSlider,
   hudCheckbox,
@@ -8,10 +9,10 @@ import {
   hudSlider,
   installDemoCursor,
   openApp,
+  openSettings,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
-  waitForRender,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -87,8 +88,8 @@ test("Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver",
   );
 
   await narrator.speakDuring(page, NARRATION.ecf, async () => {
-    await demoSelect(page, hudSelect(page, "Slice shows"), "ecf", paced, 400);
-    await waitForRender(page);
+    await openSettings(page, paced, { dock: true });
+    await demoSelectControl(page, hudSelect(page, "Slice shows"), "ecf", paced, 400);
   });
   await expect(hudSelect(page, "Slice shows")).toHaveValue("ecf");
   await demo.capture(
@@ -98,8 +99,7 @@ test("Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver",
   );
 
   await narrator.speakDuring(page, NARRATION.phi, async () => {
-    await demoSelect(page, hudSelect(page, "Slice shows"), "phi", paced, 400);
-    await waitForRender(page);
+    await demoSelectControl(page, hudSelect(page, "Slice shows"), "phi", paced, 400);
   });
   await expect(hudSelect(page, "Slice shows")).toHaveValue("phi");
   await demo.capture(
@@ -134,7 +134,7 @@ test("Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver",
   await narrator.speakDuring(page, NARRATION.layers, async () => {
     await demoSetCheckbox(page, hudCheckbox(page, "Arrow grid |E_CF|"), false, paced, 250);
     await demoSetCheckbox(page, hudCheckbox(page, "Rim streamlines"), false, paced, 300);
-    await demoSelect(page, hudSelect(page, "Slice shows"), "geff", paced, 300);
+    await demoSelectControl(page, hudSelect(page, "Slice shows"), "geff", paced, 300);
     await demoSetCheckbox(page, hudCheckbox(page, "Arrow grid |E_CF|"), true, paced, 250);
     await demoSetCheckbox(page, hudCheckbox(page, "Rim streamlines"), true, paced, 250);
   });
@@ -145,8 +145,14 @@ test("Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver",
   );
 
   await narrator.speakDuring(page, NARRATION.reference, async () => {
-    await demoSelect(page, hudSelect(page, "Field source (viz)"), "reference", paced, 500);
-    await waitForRender(page);
+    await demoSelectControl(
+      page,
+      hudSelect(page, "Field source (viz)"),
+      "reference",
+      paced,
+      500,
+    );
+    await closeSettings(page, paced);
   });
   await expect(hudSelect(page, "Field source (viz)")).toHaveValue("reference");
   await demo.capture(

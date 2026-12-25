@@ -1,10 +1,13 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoOrbit3D,
   demoSetCheckbox,
+  expandSection,
   hudCheckbox,
   installDemoCursor,
   openApp,
+  openSettings,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
@@ -92,7 +95,11 @@ test("Episode 1: Calm chamber, correcting field terms, and energy conservation",
     "Orbited 3D perspective showing the facing portal disks and rim streamlines.",
   );
 
-  await narrator.say(page, NARRATION.stats);
+  await narrator.speakDuring(page, NARRATION.stats, async () => {
+    await openSettings(page, paced, { dock: true });
+    await expandSection(page, "stats", paced);
+  });
+  await expect(page.locator("#stats")).toBeVisible();
 
   await narrator.speakDuring(page, NARRATION.noGap, async () => {
     await demoSetCheckbox(page, hudCheckbox(page, "Gap (0-g) term"), false, paced, 400);
@@ -129,6 +136,7 @@ test("Episode 1: Calm chamber, correcting field terms, and energy conservation",
       300,
     );
     await demoSetCheckbox(page, hudCheckbox(page, "Gap (0-g) term"), true, paced, 300);
+    await closeSettings(page, paced);
   });
   await expect(hudCheckbox(page, "Physical CF (tabulated)")).toBeChecked();
   await expect(hudCheckbox(page, "Gap (0-g) term")).toBeChecked();

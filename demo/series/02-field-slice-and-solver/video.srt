@@ -1,24 +1,24 @@
 1
-00:00:04,370 --> 00:00:12,050
+00:00:04,077 --> 00:00:11,757
 The movable slice plane turns the invisible gravitational field into a crisp two-dimensional heat map right through the portal disks.
 
 2
-00:00:12,751 --> 00:00:22,111
+00:00:13,950 --> 00:00:23,310
 Switching the slice mode to ecf isolates the correcting field alone, lighting up the intense rim spikes that behave like electrostatic lightning rods.
 
 3
-00:00:22,855 --> 00:00:32,455
+00:00:26,843 --> 00:00:36,443
 Switching to phi plots the scalar gravitational potential itself. Both portal patches sit at the same potential, bending contours smoothly around them.
 
 4
-00:00:33,171 --> 00:00:41,811
+00:00:37,691 --> 00:00:46,331
 Sweeping the slice z offset slides the cross-section from front to back, revealing how the field weakens smoothly away from the portal axis.
 
 5
-00:01:01,946 --> 00:01:10,586
+00:00:58,446 --> 00:01:07,086
 You can also isolate the slice by hiding the arrow grid and rim streamlines, then bring them back to read vector direction alongside magnitude.
 
 6
-00:01:11,401 --> 00:01:20,201
+00:01:08,850 --> 00:01:17,650
 Finally, switching the field source from runtime to reference runs a full boundary-element panel solve so you can verify the fast tabulated lookup.
 

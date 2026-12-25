@@ -1,12 +1,15 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoOrbit3D,
-  demoSelect,
+  demoSelectControl,
+  expandSection,
   hudButton,
   hudSelect,
   installDemoCursor,
   openApp,
+  openSettings,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
@@ -78,8 +81,8 @@ test("Episode 3: Wall-wall, tilt-45, and unequal-radii portal presets", async ({
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.wallWall, async () => {
-    await demoSelect(page, hudSelect(page, "Preset"), "wall-wall", paced, 400);
-    await waitForRender(page);
+    await openSettings(page, paced, { dock: true });
+    await demoSelectControl(page, hudSelect(page, "Preset"), "wall-wall", paced, 400);
     await demoOrbit3D(page, 0.55, 0.5, 0.42, 0.48, paced, 300);
   });
   await expect(hudSelect(page, "Preset")).toHaveValue("wall-wall");
@@ -90,8 +93,7 @@ test("Episode 3: Wall-wall, tilt-45, and unequal-radii portal presets", async ({
   );
 
   await narrator.speakDuring(page, NARRATION.tilt45, async () => {
-    await demoSelect(page, hudSelect(page, "Preset"), "tilt-45", paced, 400);
-    await waitForRender(page);
+    await demoSelectControl(page, hudSelect(page, "Preset"), "tilt-45", paced, 400);
     await demoOrbit3D(page, 0.45, 0.5, 0.62, 0.44, paced, 300);
   });
   await expect(hudSelect(page, "Preset")).toHaveValue("tilt-45");
@@ -102,8 +104,14 @@ test("Episode 3: Wall-wall, tilt-45, and unequal-radii portal presets", async ({
   );
 
   await narrator.speakDuring(page, NARRATION.unequal, async () => {
-    await demoSelect(page, hudSelect(page, "Preset"), "unequal-radii", paced, 450);
-    await waitForRender(page);
+    await demoSelectControl(
+      page,
+      hudSelect(page, "Preset"),
+      "unequal-radii",
+      paced,
+      450,
+    );
+    await expandSection(page, "stats", paced);
   });
   await expect(hudSelect(page, "Preset")).toHaveValue("unequal-radii");
   await expect(page.locator("#stats")).toContainText("λ: 0.50");
@@ -114,6 +122,7 @@ test("Episode 3: Wall-wall, tilt-45, and unequal-radii portal presets", async ({
   );
 
   await narrator.speakDuring(page, NARRATION.burst, async () => {
+    await closeSettings(page, paced);
     await demoClick(page, hudButton(page, "Burst ×100"), paced, 500);
     await waitForRender(page);
   });

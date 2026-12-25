@@ -17,6 +17,7 @@ export { demoClick, demoSelect, demoType, installDemoCursor };
 
 const PROJECT_NAME = "gravitic-portals";
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
+const MATH_ROOT = path.resolve(REPO_ROOT, "..", "..");
 export const DEMO_ROOT = path.join(REPO_ROOT, "demo");
 export const SERIES_DIR = path.join(DEMO_ROOT, "series");
 const TOKENS_CSS_PATH = path.join(REPO_ROOT, "tokens.css");
@@ -53,7 +54,7 @@ const MIME_TYPES: Record<string, string> = {
 const splash = createSplashHelpers({
   brandLabel: "Gravitic Portals",
   repoUrl: "https://math.cognotik.com/experiments/gravitic-portals/index.html",
-  installCmd: "cd experiments/gravitic-portals && python3 -m http.server 8080",
+  installCmd: "cd Math && python3 -m http.server 8080",
   tokensCssPath: TOKENS_CSS_PATH,
 });
 
@@ -64,14 +65,18 @@ interface StaticServer {
   stop: () => Promise<void>;
 }
 
+/**
+ * Serve `Math/` as the HTTP root so shared assets (`../../css/*`, `../../js/*`,
+ * `../../icon.png`, `../../../../js/experiment-config.js`) resolve with HTTP 200.
+ */
 async function startStaticAppServer(): Promise<StaticServer> {
   const server: Server = createServer((req, res) => {
     const rawUrl = req.url ?? "/";
     const pathname = decodeURIComponent(rawUrl.split("?")[0] ?? "/");
     const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-    let filePath = path.resolve(REPO_ROOT, rel);
+    let filePath = path.resolve(MATH_ROOT, rel);
 
-    if (!filePath.startsWith(REPO_ROOT)) {
+    if (!filePath.startsWith(MATH_ROOT)) {
       res.writeHead(403);
       res.end("Forbidden");
       return;
@@ -103,7 +108,7 @@ async function startStaticAppServer(): Promise<StaticServer> {
   });
 
   const addr = server.address() as AddressInfo;
-  const url = `http://127.0.0.1:${addr.port}/`;
+  const url = `http://127.0.0.1:${addr.port}/experiments/gravitic-portals/index.html`;
 
   return {
     url,
@@ -157,75 +162,247 @@ export async function waitForRender(page: Page): Promise<void> {
 }
 
 /**
- * Navigate to Gravitic Portals and wait until the WebGL canvas and HUD stats
- * are live.
+ * Navigate to Gravitic Portals and wait until the WebGL canvas, floating HUD,
+ * and live telemetry counter are active.
  */
 export async function openApp(page: Page, appUrl: string): Promise<void> {
   await routeLocalThree(page);
   await page.goto(appUrl);
-  await expect(page.locator("canvas")).toBeVisible();
-  await expect(page.locator("#hud")).toBeVisible();
-  await expect(page.locator("#stats")).toContainText("particles");
+  await expect(page.locator("#viewport-canvas")).toBeVisible();
+  await expect(page.locator(".exp-hud")).toBeVisible();
+  await expect(page.locator("#telemetry")).toContainText("xings");
   await waitForRender(page);
 }
 
+// ── Shared Math Experiment UI Shell Helpers ──────────────────────────────────
+
+export type SettingsTabId = "tab-scene" | "tab-physics" | "tab-vis" | "tab-about";
+
 /**
- * Locate a top-level HUD `<select>` by its label text.
+ * Open the centralized `.exp-settings-popup` if it is currently closed.
+ * Optionally dock it to the right side so the 3D stage resizes cleanly.
+ */
+export async function openSettings(
+  page: Page,
+  paced: boolean,
+  options: { dock?: boolean } = {},
+): Promise<void> {
+  const popup = page.locator("#settings-popup");
+  if (!(await popup.isVisible())) {
+    await demoClick(page, page.locator("#btn-settings"), paced, 240);
+    await expect(popup).toBeVisible();
+  }
+  if (options.dock !== undefined) {
+    await dockSettings(page, options.dock, paced);
+  }
+}
+
+/**
+ * Close `.exp-settings-popup` if it is currently open (ideal before hero shots).
+ */
+export async function closeSettings(page: Page, paced: boolean): Promise<void> {
+  const popup = page.locator("#settings-popup");
+  if (await popup.isVisible()) {
+    await demoClick(page, page.locator("#btn-close-settings"), paced, 240);
+    await expect(popup).toBeHidden();
+    await waitForRender(page);
+  }
+}
+
+/**
+ * Dock (`dock = true`) or undock to floating (`dock = false`) the settings panel.
+ */
+export async function dockSettings(
+  page: Page,
+  dock: boolean,
+  paced: boolean,
+): Promise<void> {
+  const popup = page.locator("#settings-popup");
+  if (!(await popup.isVisible())) {
+    await demoClick(page, page.locator("#btn-settings"), paced, 220);
+    await expect(popup).toBeVisible();
+  }
+  const currentDock = await page.locator("#app").getAttribute("data-dock");
+  const isDocked = currentDock === "right" || currentDock === "left";
+  if (isDocked !== dock) {
+    await demoClick(page, page.locator("#btn-dock"), paced, 240);
+    await waitForRender(page);
+  }
+}
+
+/**
+ * Switch to a specific `[role="tab"]` inside `.exp-settings-popup`.
+ */
+export async function selectSettingsTab(
+  page: Page,
+  tabId: SettingsTabId,
+  paced: boolean,
+): Promise<void> {
+  await openSettings(page, paced);
+  const tab = page.locator(`#${tabId}`);
+  const selected = await tab.getAttribute("aria-selected");
+  if (selected !== "true") {
+    await demoClick(page, tab, paced, 220);
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+  }
+}
+
+/**
+ * Expand a collapsible `<details class="exp-section">` by its `data-section-id`.
+ */
+export async function expandSection(
+  page: Page,
+  sectionId: string,
+  paced: boolean,
+): Promise<void> {
+  const section = page.locator(
+    `#settings-popup details.exp-section[data-section-id="${sectionId}"]`,
+  );
+  await ensureControlVisible(page, section.locator("> summary"), paced);
+  const isOpen = await section.evaluate((el) => (el as HTMLDetailsElement).open);
+  if (!isOpen) {
+    await demoClick(page, section.locator("> summary"), paced, 220);
+    await expect(section).toHaveAttribute("open", "");
+  }
+}
+
+/**
+ * Ensure an interactive control inside `.exp-settings-popup` is visible:
+ * opens Settings, switches to its owning tab, expands any collapsed
+ * `<details class="exp-section">` ancestor, and scrolls the control into view.
+ */
+export async function ensureControlVisible(
+  page: Page,
+  locator: Locator,
+  paced: boolean,
+): Promise<void> {
+  const info = await locator.evaluate((el) => {
+    const popup = el.closest("#settings-popup");
+    if (!popup) return { inPopup: false, tabId: null, closedSectionId: null };
+    const panel = el.closest('[role="tabpanel"]');
+    const tabId = panel ? panel.getAttribute("aria-labelledby") : null;
+    const details = el.closest("details.exp-section") as HTMLDetailsElement | null;
+    const closedSectionId =
+      details && !details.open ? details.dataset.sectionId ?? null : null;
+    return { inPopup: true, tabId, closedSectionId };
+  });
+
+  if (info.inPopup) {
+    await openSettings(page, paced);
+    if (info.tabId) {
+      await selectSettingsTab(page, info.tabId as SettingsTabId, paced);
+    }
+    if (info.closedSectionId) {
+      const sec = page.locator(
+        `#settings-popup details.exp-section[data-section-id="${info.closedSectionId}"]`,
+      );
+      const isOpen = await sec.evaluate((el) => (el as HTMLDetailsElement).open);
+      if (!isOpen) {
+        await demoClick(page, sec.locator("> summary"), paced, 200);
+      }
+    }
+  }
+
+  await locator.scrollIntoViewIfNeeded();
+}
+
+// ── Control Locators ─────────────────────────────────────────────────────────
+
+/**
+ * Locate a `<select>` inside the Settings popup by its label text.
  */
 export function hudSelect(page: Page, labelText: string): Locator {
   return page
-    .locator("#hud > label")
+    .locator("#settings-popup label.exp-field")
     .filter({ hasText: labelText })
     .locator("select")
     .first();
 }
 
 /**
- * Locate a top-level HUD `<input type="checkbox">` by its label text.
+ * Locate an `<input type="checkbox">` inside the Settings popup by its label text.
  */
 export function hudCheckbox(page: Page, labelText: string): Locator {
   return page
-    .locator("#hud > label")
+    .locator("#settings-popup label.exp-field")
     .filter({ hasText: labelText })
     .locator('input[type="checkbox"]')
     .first();
 }
 
 /**
- * Locate a top-level HUD `<input type="range">` (Slice z offset or Portal
- * geometry slider) by its label text.
+ * Locate an `<input type="range">` inside the Settings popup by its label text.
  */
 export function hudSlider(page: Page, labelText: string): Locator {
   return page
-    .locator("#hud > label")
+    .locator("#settings-popup label.exp-field.exp-slider-row")
     .filter({ hasText: labelText })
     .locator('input[type="range"]')
     .first();
 }
 
 /**
- * Locate an emitter-specific `<input type="range">` inside the Particles param box.
+ * Locate an emitter-specific `<input type="range">` inside `#emitter-params`.
  */
 export function emitterSlider(page: Page, labelText: string): Locator {
   return page
-    .locator("#hud > div > label")
+    .locator("#emitter-params label.exp-field.exp-slider-row")
     .filter({ hasText: labelText })
     .locator('input[type="range"]')
     .first();
 }
 
 /**
- * Locate a HUD action button (`Burst ×100`, `Clear`, `Pause / Run`).
+ * Locate a primary HUD or Settings action button (`Burst ×100`, `Clear`, `Pause / Run`).
+ * Prefers the always-visible floating `.exp-hud` bar buttons for core transport actions.
  */
 export function hudButton(page: Page, labelText: string): Locator {
-  return page.locator("#hud button", { hasText: labelText }).first();
+  if (labelText === "Burst ×100") return page.locator("#btn-burst");
+  if (labelText === "Clear") return page.locator("#btn-clear");
+  if (labelText === "Pause / Run" || labelText === "Pause" || labelText === "Run") {
+    return page.locator("#btn-pause");
+  }
+  return page
+    .locator(".exp-hud button, #settings-popup button", { hasText: labelText })
+    .first();
 }
 
 /**
- * Locate a ThemeCAD chip button by theme ID (`mainMenu`, `synthwave`, `newGame`, etc.).
+ * Locate a shared Math color theme option button inside `#theme-menu`
+ * (populated by `Math/js/theme.js`) by `data-theme-choice` ID
+ * (e.g. `cyberpunk`, `light`, `ocean`, `dark`).
+ */
+export function themeOption(page: Page, themeId: string): Locator {
+  return page.locator(`#theme-menu .theme-option[data-theme-choice="${themeId}"]`);
+}
+
+/**
+ * Backwards-compatible alias for `themeOption` that also falls back to legacy
+ * ThemeCAD `.theme-chip` buttons if `Math/js/theme.js` is absent.
  */
 export function themeChip(page: Page, themeId: string): Locator {
-  return page.locator(`#hud .theme-chip[data-theme-id="${themeId}"]`);
+  return page
+    .locator(
+      `#theme-menu .theme-option[data-theme-choice="${themeId}"], #legacy-theme-picker .theme-chip[data-theme-id="${themeId}"]`,
+    )
+    .first();
+}
+
+// ── Paced Interaction Helpers ────────────────────────────────────────────────
+
+/**
+ * Ensure a `<select>` control is visible, select `value`, and wait for render.
+ */
+export async function demoSelectControl(
+  page: Page,
+  select: Locator,
+  value: string,
+  paced: boolean,
+  pauseAfterMs = 380,
+): Promise<void> {
+  await ensureControlVisible(page, select, paced);
+  await demoSelect(page, select, value, paced, pauseAfterMs);
+  await waitForRender(page);
 }
 
 /**
@@ -240,7 +417,7 @@ export async function demoSweepSlider(
   options: { steps?: number; durationMs?: number; pauseAfterMs?: number } = {},
 ): Promise<void> {
   const { steps = 18, durationMs = 650, pauseAfterMs = 250 } = options;
-  await slider.scrollIntoViewIfNeeded();
+  await ensureControlVisible(page, slider, paced);
 
   const meta = await slider.evaluate((el) => {
     const input = el as HTMLInputElement;
@@ -271,6 +448,12 @@ export async function demoSweepSlider(
   if (box) {
     const startX = box.x + 8 + (box.width - 16) * fracFor(meta.cur);
     const y = box.y + box.height / 2;
+    await page.evaluate(
+      ([cx, cy]) => {
+        (window as any).__demoCursorMove?.(cx, cy);
+      },
+      [startX, y],
+    );
     await page.mouse.move(startX, y, { steps: 12 });
     await page.waitForTimeout(80);
   }
@@ -282,6 +465,12 @@ export async function demoSweepSlider(
     if (box) {
       const x = box.x + 8 + (box.width - 16) * fracFor(val);
       const y = box.y + box.height / 2;
+      await page.evaluate(
+        ([cx, cy]) => {
+          (window as any).__demoCursorMove?.(cx, cy);
+        },
+        [x, y],
+      );
       await page.mouse.move(x, y, { steps: 1 });
     }
     await slider.evaluate((el, v) => {
@@ -302,7 +491,8 @@ export async function demoSweepSlider(
 }
 
 /**
- * Toggle a checkbox to a desired boolean state using `demoClick`.
+ * Toggle a checkbox to a desired boolean state using `demoClick`, ensuring
+ * its Settings tab and section are open first.
  */
 export async function demoSetCheckbox(
   page: Page,
@@ -311,7 +501,7 @@ export async function demoSetCheckbox(
   paced: boolean,
   pauseAfterMs = 250,
 ): Promise<void> {
-  await input.scrollIntoViewIfNeeded();
+  await ensureControlVisible(page, input, paced);
   const current = await input.isChecked();
   if (current !== checked) {
     await demoClick(page, input, paced, pauseAfterMs);
@@ -320,7 +510,8 @@ export async function demoSetCheckbox(
 }
 
 /**
- * Smoothly drag across the 3D WebGL canvas (to the right of `#hud`) to orbit
+ * Smoothly drag across the unobstructed region of the 3D WebGL canvas
+ * (below `.exp-hud` and to the left of `#settings-popup` if open) to orbit
  * the camera via Three.js OrbitControls.
  */
 export async function demoOrbit3D(
@@ -332,18 +523,44 @@ export async function demoOrbit3D(
   paced: boolean,
   pauseAfterMs = 300,
 ): Promise<void> {
-  const box = await page.locator("canvas").boundingBox();
+  const box = await page.locator("#viewport-canvas").boundingBox();
   if (!box) throw new Error("WebGL canvas not visible");
-  // Clamp horizontal drag area to the right of the 296px HUD panel
-  const safeLeft = Math.min(box.width * 0.25, 340);
-  const availW = Math.max(100, box.width - safeLeft);
-  const x0 = box.x + safeLeft + availW * fromFx;
-  const y0 = box.y + box.height * fromFy;
-  const x1 = box.x + safeLeft + availW * toFx;
-  const y1 = box.y + box.height * toFy;
 
+  let safeRight = box.x + box.width;
+  const popup = page.locator("#settings-popup");
+  if (await popup.isVisible()) {
+    const popupBox = await popup.boundingBox();
+    if (popupBox && popupBox.x > box.x + 180) {
+      safeRight = Math.min(safeRight, popupBox.x - 16);
+    }
+  }
+
+  const safeTop = Math.min(box.height * 0.12, 76);
+  const availW = Math.max(160, safeRight - box.x);
+  const availH = Math.max(160, box.height - safeTop);
+  const x0 = box.x + availW * fromFx;
+  const y0 = box.y + safeTop + availH * fromFy;
+  const x1 = box.x + availW * toFx;
+  const y1 = box.y + safeTop + availH * toFy;
+
+  if (paced) {
+    await page.evaluate(
+      ([cx, cy]) => {
+        (window as any).__demoCursorMove?.(cx, cy);
+      },
+      [x0, y0],
+    );
+  }
   await page.mouse.move(x0, y0, { steps: paced ? 14 : 1 });
   await page.mouse.down();
+  if (paced) {
+    await page.evaluate(
+      ([cx, cy]) => {
+        (window as any).__demoCursorMove?.(cx, cy);
+      },
+      [x1, y1],
+    );
+  }
   await page.mouse.move(x1, y1, { steps: paced ? 28 : 4 });
   await page.mouse.up();
   await waitForRender(page);

@@ -1,16 +1,17 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoOrbit3D,
-  demoSelect,
+  demoSelectControl,
   demoSweepSlider,
   hudSelect,
   hudSlider,
   installDemoCursor,
   openApp,
+  openSettings,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
-  waitForRender,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -80,8 +81,8 @@ test("Episode 4: Live portal position, tilt, and radius editing", async ({
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.selectPortal, async () => {
-    await demoSelect(page, hudSelect(page, "Portal"), "2", paced, 350);
-    await waitForRender(page);
+    await openSettings(page, paced, { dock: true });
+    await demoSelectControl(page, hudSelect(page, "Portal"), "2", paced, 350);
   });
   await expect(hudSelect(page, "Portal")).toHaveValue("2");
 
@@ -130,6 +131,7 @@ test("Episode 4: Live portal position, tilt, and radius editing", async ({
   );
 
   await narrator.speakDuring(page, NARRATION.orbit, async () => {
+    await closeSettings(page, paced);
     await demoOrbit3D(page, 0.68, 0.52, 0.34, 0.4, paced, 350);
   });
   await demo.capture(

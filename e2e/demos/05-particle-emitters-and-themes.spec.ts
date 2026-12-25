@@ -1,15 +1,18 @@
 import { test, expect } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
-  demoSelect,
+  demoSelectControl,
+  ensureControlVisible,
   hudButton,
   hudSelect,
   installDemoCursor,
   openApp,
+  openSettings,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
-  themeChip,
+  themeOption,
   waitForRender,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
@@ -80,8 +83,8 @@ test("Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD pale
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.rain, async () => {
-    await demoSelect(page, hudSelect(page, "Preset"), "rain", paced, 450);
-    await waitForRender(page);
+    await openSettings(page, paced, { dock: true });
+    await demoSelectControl(page, hudSelect(page, "Preset"), "rain", paced, 450);
   });
   await expect(hudSelect(page, "Preset")).toHaveValue("rain");
   await demo.capture(
@@ -92,7 +95,7 @@ test("Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD pale
 
   await narrator.speakDuring(page, NARRATION.jet, async () => {
     await demoClick(page, hudButton(page, "Clear"), paced, 250);
-    await demoSelect(page, hudSelect(page, "Mode"), "jet", paced, 300);
+    await demoSelectControl(page, hudSelect(page, "Mode"), "jet", paced, 300);
     await demoClick(page, hudButton(page, "Burst ×100"), paced, 400);
     await waitForRender(page);
   });
@@ -105,7 +108,7 @@ test("Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD pale
 
   await narrator.speakDuring(page, NARRATION.shellAndPause, async () => {
     await demoClick(page, hudButton(page, "Clear"), paced, 250);
-    await demoSelect(page, hudSelect(page, "Mode"), "shell", paced, 300);
+    await demoSelectControl(page, hudSelect(page, "Mode"), "shell", paced, 300);
     await demoClick(page, hudButton(page, "Burst ×100"), paced, 350);
     await demoClick(page, hudButton(page, "Pause / Run"), paced, 350);
     await waitForRender(page);
@@ -121,38 +124,39 @@ test("Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD pale
   await demoClick(page, hudButton(page, "Pause / Run"), paced, 200);
 
   await narrator.speakDuring(page, NARRATION.synthwave, async () => {
-    const chip = themeChip(page, "synthwave");
-    await chip.scrollIntoViewIfNeeded();
-    await demoClick(page, chip, paced, 450);
+    const cyberpunk = themeOption(page, "cyberpunk");
+    await ensureControlVisible(page, cyberpunk, paced);
+    await demoClick(page, cyberpunk, paced, 450);
     await waitForRender(page);
   });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "synthwave");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "cyberpunk");
   await demo.capture(
     page,
     "04-theme-synthwave",
-    "Synthwave ThemeCAD palette recoloring both the HUD and 3D WebGL scene.",
+    "Cyberpunk (Synthwave) palette recoloring both the HUD and 3D WebGL scene.",
   );
 
   await narrator.speakDuring(page, NARRATION.lightAndHydro, async () => {
-    const newGame = themeChip(page, "newGame");
-    await newGame.scrollIntoViewIfNeeded();
-    await demoClick(page, newGame, paced, 500);
+    const light = themeOption(page, "light");
+    await ensureControlVisible(page, light, paced);
+    await demoClick(page, light, paced, 500);
     await waitForRender(page);
     await demo.capture(
       page,
       "05-theme-newgame",
-      "New Game light palette with high-contrast daylight canvas and grid.",
+      "Light (New Game) palette with high-contrast daylight canvas and grid.",
     );
-    const hydro = themeChip(page, "hydroZone");
-    await hydro.scrollIntoViewIfNeeded();
-    await demoClick(page, hydro, paced, 450);
+    const ocean = themeOption(page, "ocean");
+    await ensureControlVisible(page, ocean, paced);
+    await demoClick(page, ocean, paced, 450);
     await waitForRender(page);
+    await closeSettings(page, paced);
   });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "hydroZone");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
   await demo.capture(
     page,
     "06-theme-hydrozone",
-    "Hydro Zone palette active across both the 3D scene and HUD.",
+    "Ocean (Hydro Zone) palette active across both the 3D scene and HUD.",
   );
 
   await showOutroSplash(page, narrator);
