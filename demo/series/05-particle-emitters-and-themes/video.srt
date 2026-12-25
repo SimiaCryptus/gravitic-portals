@@ -1,24 +1,24 @@
 1
-00:00:04,082 --> 00:00:12,962
+00:00:03,918 --> 00:00:12,798
 Deterministic particle emitters let you probe the gravitational field with fountains, broad rain curtains, focused jets, and expanding shells.
 
 2
-00:00:13,477 --> 00:00:22,357
+00:00:13,286 --> 00:00:22,166
 The rain preset drops a wide sheet of particles across the chamber, contrasting calm hovering in the center with sharp deflection near the rims.
 
 3
-00:00:25,958 --> 00:00:33,638
+00:00:23,347 --> 00:00:31,027
 Switching emitter mode to jet aims a tight stream of particles, and Burst times one hundred floods the trajectory immediately.
 
 4
-00:00:35,185 --> 00:00:43,745
+00:00:32,210 --> 00:00:40,770
 Shell mode spawns particles on a sphere around the portals. You can pause and resume at any moment to inspect crossings or clear the cloud.
 
 5
-00:00:46,509 --> 00:00:54,749
+00:00:43,656 --> 00:00:51,896
 At the bottom of the panel, ThemeCAD palettes recolor both the interface and the three-dimensional WebGL scene together, starting with Synthwave.
 
 6
-00:00:56,132 --> 00:01:03,972
+00:00:53,106 --> 00:01:00,946
 You can switch to a bright daylight theme like New Game or a deep aquatic palette like Hydro Zone without interrupting the simulation.
 
