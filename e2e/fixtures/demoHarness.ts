@@ -3,8 +3,10 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
-import { DemoReport } from "../demoReport";
-import { DemoNarrator } from "../narrator";
+import {
+  DemoNarrator,
+  DemoReport,
+} from "../../../../packages/e2e-demo-kit/dist/index.js";
 import { createSplashHelpers } from "./splash";
 import {
   demoClick,
@@ -590,8 +592,12 @@ export async function setupEpisode(options: {
     title: options.title,
     projectName: PROJECT_NAME,
     tokensCssPath: TOKENS_CSS_PATH,
+    experimentHref: "../../../index.html",
+    companionHref: "../../../../../companion/gravitic-portals/index.html",
   });
-  const narrator = new DemoNarrator();
+  const narrator = new DemoNarrator({
+    onSpeak: (text) => demo.logNarration(text),
+  });
 
   demo.init();
   await narrator.prerender(options.narrationLines);

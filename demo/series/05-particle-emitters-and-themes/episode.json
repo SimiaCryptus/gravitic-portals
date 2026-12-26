@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "slug": "05-particle-emitters-and-themes",
+  "title": "Episode 5 — Particle Emitters & Scene Themes",
+  "projectName": "gravitic-portals",
+  "generatedAt": "2026-12-26T19:28:21.112Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 6
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 66.6,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Deterministic particle emitters let you probe the gravitational field with fountains, broad rain curtains, focused jets, and expanding shells."
+        },
+        {
+          "kind": "narration",
+          "text": "The rain preset drops a wide sheet of particles across the chamber, contrasting calm hovering in the center with sharp deflection near the rims."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Rain preset showering particles across the calm chamber and portal rims.",
+          "imageRelPath": "screenshots/01-01-emitter-rain.webp",
+          "alt": "Rain preset showering particles across the calm chamber and portal rims.",
+          "config": {
+            "label": "Rain preset showering particles across the calm chamber and portal rims.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html?preset=rain",
+            "autoplayUrl": "../../../index.html?preset=rain&autoplay=1",
+            "paramsDiff": {
+              "preset": "rain"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "name": "rain",
+              "preset": "rain",
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Switching emitter mode to jet aims a tight stream of particles, and Burst times one hundred floods the trajectory immediately."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Jet emitter mode with a 100-particle burst launched through the portal axis.",
+          "imageRelPath": "screenshots/02-02-emitter-jet-burst.webp",
+          "alt": "Jet emitter mode with a 100-particle burst launched through the portal axis.",
+          "config": {
+            "label": "Jet emitter mode with a 100-particle burst launched through the portal axis.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html?preset=rain#emitter=jet",
+            "autoplayUrl": "../../../index.html?preset=rain&autoplay=1#emitter=jet",
+            "paramsDiff": {
+              "preset": "rain",
+              "emitter": "jet"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "name": "rain",
+              "preset": "rain",
+              "params": {
+                "emitter": "jet"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Shell mode spawns particles on a sphere around the portals. You can pause and resume at any moment to inspect crossings or clear the cloud."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Shell emitter burst paused mid-flight to inspect particle distribution around the portals.",
+          "imageRelPath": "screenshots/03-03-emitter-shell-paused.webp",
+          "alt": "Shell emitter burst paused mid-flight to inspect particle distribution around the portals.",
+          "config": {
+            "label": "Shell emitter burst paused mid-flight to inspect particle distribution around the portals.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html?preset=rain#emitter=shell&paused=1",
+            "autoplayUrl": "../../../index.html?preset=rain&autoplay=1#emitter=shell&paused=1",
+            "paramsDiff": {
+              "preset": "rain",
+              "emitter": "shell",
+              "paused": true
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "name": "rain",
+              "preset": "rain",
+              "params": {
+                "emitter": "shell",
+                "paused": true
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "At the bottom of the panel, ThemeCAD palettes recolor both the interface and the three-dimensional WebGL scene together, starting with Synthwave."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Cyberpunk (Synthwave) palette recoloring both the HUD and 3D WebGL scene.",
+          "imageRelPath": "screenshots/04-04-theme-synthwave.webp",
+          "alt": "Cyberpunk (Synthwave) palette recoloring both the HUD and 3D WebGL scene.",
+          "config": {
+            "label": "Cyberpunk (Synthwave) palette recoloring both the HUD and 3D WebGL scene.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html?preset=rain#emitter=shell",
+            "autoplayUrl": "../../../index.html?preset=rain&autoplay=1#emitter=shell",
+            "paramsDiff": {
+              "preset": "rain",
+              "emitter": "shell"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "name": "rain",
+              "preset": "rain",
+              "params": {
+                "emitter": "shell"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "You can switch to a bright daylight theme like New Game or a deep aquatic palette like Hydro Zone without interrupting the simulation."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Light (New Game) palette with high-contrast daylight canvas and grid.",
+          "imageRelPath": "screenshots/05-05-theme-newgame.webp",
+          "alt": "Light (New Game) palette with high-contrast daylight canvas and grid.",
+          "config": {
+            "label": "Light (New Game) palette with high-contrast daylight canvas and grid.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html?preset=rain#emitter=shell",
+            "autoplayUrl": "../../../index.html?preset=rain&autoplay=1#emitter=shell",
+            "paramsDiff": {
+              "preset": "rain",
+              "emitter": "shell"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "name": "rain",
+              "preset": "rain",
+              "params": {
+                "emitter": "shell"
+              }
+            }
+          }
+        },
+        {
+          "kind": "screenshot",
+          "text": "Ocean (Hydro Zone) palette active across both the 3D scene and HUD.",
+          "imageRelPath": "screenshots/06-06-theme-hydrozone.webp",
+          "alt": "Ocean (Hydro Zone) palette active across both the 3D scene and HUD.",
+          "config": {
+            "label": "Ocean (Hydro Zone) palette active across both the 3D scene and HUD.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html?preset=rain#emitter=shell",
+            "autoplayUrl": "../../../index.html?preset=rain&autoplay=1#emitter=shell",
+            "paramsDiff": {
+              "preset": "rain",
+              "emitter": "shell"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "name": "rain",
+              "preset": "rain",
+              "params": {
+                "emitter": "shell"
+              }
+            }
+          }
+        }
+      ],
+      "durationMs": 11767
+    }
+  ]
+}

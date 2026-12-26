@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-field-slice-and-solver",
+  "title": "Episode 2 — Scalar Potential, Slices & Reference Solver",
+  "projectName": "gravitic-portals",
+  "generatedAt": "2026-12-26T19:27:51.719Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 6
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 88.96,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "The movable slice plane turns the invisible gravitational field into a crisp two-dimensional heat map right through the portal disks."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Slice plane in default geff mode showing total effective gravity magnitude.",
+          "imageRelPath": "screenshots/01-01-slice-geff.webp",
+          "alt": "Slice plane in default geff mode showing total effective gravity magnitude.",
+          "config": {
+            "label": "Slice plane in default geff mode showing total effective gravity magnitude.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Switching the slice mode to ecf isolates the correcting field alone, lighting up the intense rim spikes that behave like electrostatic lightning rods."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Slice plane switched to ecf, highlighting intense correcting-field spikes at the portal rims.",
+          "imageRelPath": "screenshots/02-02-slice-ecf.webp",
+          "alt": "Slice plane switched to ecf, highlighting intense correcting-field spikes at the portal rims.",
+          "config": {
+            "label": "Slice plane switched to ecf, highlighting intense correcting-field spikes at the portal rims.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html#sliceMode=ecf",
+            "autoplayUrl": "../../../index.html?autoplay=1#sliceMode=ecf",
+            "paramsDiff": {
+              "sliceMode": "ecf"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {
+                "sliceMode": "ecf"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Switching to phi plots the scalar gravitational potential itself. Both portal patches sit at the same potential, bending contours smoothly around them."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Slice plane switched to phi, visualizing the scalar gravitational potential.",
+          "imageRelPath": "screenshots/03-03-slice-phi.webp",
+          "alt": "Slice plane switched to phi, visualizing the scalar gravitational potential.",
+          "config": {
+            "label": "Slice plane switched to phi, visualizing the scalar gravitational potential.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html#sliceMode=phi",
+            "autoplayUrl": "../../../index.html?autoplay=1#sliceMode=phi",
+            "paramsDiff": {
+              "sliceMode": "phi"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {
+                "sliceMode": "phi"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Sweeping the slice z offset slides the cross-section from front to back, revealing how the field weakens smoothly away from the portal axis."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Slice plane swept through the 3D volume and recentered on the portal axis.",
+          "imageRelPath": "screenshots/04-04-slice-recentered.webp",
+          "alt": "Slice plane swept through the 3D volume and recentered on the portal axis.",
+          "config": {
+            "label": "Slice plane swept through the 3D volume and recentered on the portal axis.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html#sliceMode=phi",
+            "autoplayUrl": "../../../index.html?autoplay=1#sliceMode=phi",
+            "paramsDiff": {
+              "sliceMode": "phi"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {
+                "sliceMode": "phi"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "You can also isolate the slice by hiding the arrow grid and rim streamlines, then bring them back to read vector direction alongside magnitude."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Arrow grid, rim streamlines, and geff slice plane layered together.",
+          "imageRelPath": "screenshots/05-05-layers-restored.webp",
+          "alt": "Arrow grid, rim streamlines, and geff slice plane layered together.",
+          "config": {
+            "label": "Arrow grid, rim streamlines, and geff slice plane layered together.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Finally, switching the field source from runtime to reference runs a full boundary-element panel solve so you can verify the fast tabulated lookup."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Field source switched to the accurate boundary-element reference solver for direct comparison.",
+          "imageRelPath": "screenshots/06-06-reference-solver.webp",
+          "alt": "Field source switched to the accurate boundary-element reference solver for direct comparison.",
+          "config": {
+            "label": "Field source switched to the accurate boundary-element reference solver for direct comparison.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html#source=reference",
+            "autoplayUrl": "../../../index.html?autoplay=1#source=reference",
+            "paramsDiff": {
+              "source": "reference"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {
+                "source": "reference"
+              }
+            }
+          }
+        }
+      ],
+      "durationMs": 16503
+    }
+  ]
+}

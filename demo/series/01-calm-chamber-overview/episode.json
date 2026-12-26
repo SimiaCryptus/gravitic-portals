@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-calm-chamber-overview",
+  "title": "Episode 1 — The Calm Chamber & Energy Conservation",
+  "projectName": "gravitic-portals",
+  "generatedAt": "2026-12-26T19:27:34.992Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 5
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 67.56,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 1: Calm chamber, correcting field terms, and energy conservation",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Welcome to Gravitic Portals. Instead of a magical doorway, a portal pair enforces equal gravitational potential across two circular disks."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Default floor-to-ceiling portal pair with correcting field, slice plane, streamlines, and falling test particles.",
+          "imageRelPath": "screenshots/01-01-initial-floor-ceiling.webp",
+          "alt": "Default floor-to-ceiling portal pair with correcting field, slice plane, streamlines, and falling test particles.",
+          "config": {
+            "label": "Default floor-to-ceiling portal pair with correcting field, slice plane, streamlines, and falling test particles.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Orbiting the floor-to-ceiling setup reveals the correcting field: arrows, a heat-map slice, and streamlines bending sharply around the rims."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Orbited 3D perspective showing the facing portal disks and rim streamlines.",
+          "imageRelPath": "screenshots/02-02-orbited-chamber.webp",
+          "alt": "Orbited 3D perspective showing the facing portal disks and rim streamlines.",
+          "config": {
+            "label": "Orbited 3D perspective showing the facing portal disks and rim streamlines.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Check the live stats. Between the facing disks, effective gravity nearly cancels into a calm chamber while particle energy stays conserved."
+        },
+        {
+          "kind": "narration",
+          "text": "Turning off the gap term removes the opposing chamber field, so particles accelerate downward through the interior under ordinary gravity."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Gap (0-g) term disabled: gravity is no longer cancelled in the interior chamber.",
+          "imageRelPath": "screenshots/03-03-gap-term-disabled.webp",
+          "alt": "Gap (0-g) term disabled: gravity is no longer cancelled in the interior chamber.",
+          "config": {
+            "label": "Gap (0-g) term disabled: gravity is no longer cancelled in the interior chamber.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html#gap=0",
+            "autoplayUrl": "../../../index.html?autoplay=1#gap=0",
+            "paramsDiff": {
+              "gap": false
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {
+                "gap": false
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Disabling the tabulated correcting field as well leaves raw uniform gravity, exposing how strongly the disk capacitor reshapes space."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Both correcting-field terms disabled, leaving uniform background gravity.",
+          "imageRelPath": "screenshots/04-04-raw-gravity.webp",
+          "alt": "Both correcting-field terms disabled, leaving uniform background gravity.",
+          "config": {
+            "label": "Both correcting-field terms disabled, leaving uniform background gravity.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html#disks=0&gap=0",
+            "autoplayUrl": "../../../index.html?autoplay=1#disks=0&gap=0",
+            "paramsDiff": {
+              "disks": false,
+              "gap": false
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {
+                "disks": false,
+                "gap": false
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Restoring both terms rebuilds the conservative potential field immediately, preventing any free-energy loop by mathematics alone."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Full conservative correcting field restored with neutral-buoyancy chamber.",
+          "imageRelPath": "screenshots/05-05-restored-field.webp",
+          "alt": "Full conservative correcting field restored with neutral-buoyancy chamber.",
+          "config": {
+            "label": "Full conservative correcting field restored with neutral-buoyancy chamber.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        }
+      ],
+      "durationMs": 9773
+    }
+  ]
+}

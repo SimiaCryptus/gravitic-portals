@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Episode 5 — Particle Emitters &amp; Scene Themes</title>
   <meta name="demo-duration" content="66.6s" />
-  <meta name="demo-tts-provider" content="elevenlabs" />
-  <meta name="demo-cue-count" content="6" />
+  <meta name="demo-tts-provider" content="preserved" />
+  <meta name="demo-cue-count" content="0" />
   <link rel="stylesheet" href="../../themes.css" />
   <link rel="stylesheet" href="../../demo.css" />
   <script src="../../theme.js"></script>
@@ -45,15 +45,15 @@
   <header class="site-header">
     <div class="site-header-inner">
       <div class="site-header-top">
-        <nav class="breadcrumbs"><a href="../">Demo Series</a></nav>
+        <nav class="breadcrumbs"><a href="../../../../../companion/gravitic-portals/">Overview</a> / <a href="../../../">Live Experiment</a> / <a href="../">Demo Series</a></nav>
         <label class="theme-picker">Theme <select id="demo-theme-select" aria-label="Color theme"></select></label>
       </div>
       <h1>Episode 5 — Particle Emitters &amp; Scene Themes</h1>
       <ul class="meta-list">
-        <li><strong>Generated:</strong> 2026-12-25T03:31:18.384Z</li>
+        <li><strong>Generated:</strong> 2026-12-26T19:28:21.112Z</li>
         <li><strong>Tests:</strong> 1/1 passed</li>
         <li><strong>Screenshots:</strong> 6</li>
-        <li><strong>Video:</strong> <a href="video.mp4">video.mp4</a> (66.6s, 6 cues via <code>elevenlabs</code>)</li>
+        <li><strong>Video:</strong> <a href="video.mp4">video.mp4</a> (66.6s, 0 cues via <code>preserved</code>)</li>
         <li><strong>Subtitles:</strong> <a href="video.srt">SRT</a> / <a href="video.vtt">VTT</a></li>
       </ul>
     </div>
@@ -66,34 +66,79 @@
       </video>
       <p class="video-links">Download: <a href="video.mp4">video.mp4</a> · Subtitles: <a href="video.srt">video.srt</a> / <a href="video.vtt">video.vtt</a></p>
     </section>
-    <section class="report-section">
-      <h2>1. Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes <span class="status-badge passed">PASS (66.2s)</span></h2>
+    <section class="config-index-section">
+      <h2>Configurations Demonstrated</h2>
+      <table class="config-index-table">
+        <thead><tr><th>Section</th><th>Configuration</th><th>Key Parameters</th><th>Launch</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#section-1">1. Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes</a></td><td>Rain preset showering particles across the calm chamber and portal rims.</td><td><code>preset=rain</code></td><td><a href="../../../index.html?preset=rain" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?preset=rain&amp;autoplay=1" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes</a></td><td>Jet emitter mode with a 100-particle burst launched through the portal axis.</td><td><code>preset=rain</code> <code>emitter=jet</code></td><td><a href="../../../index.html?preset=rain#emitter=jet" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?preset=rain&amp;autoplay=1#emitter=jet" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes</a></td><td>Shell emitter burst paused mid-flight to inspect particle distribution around the portals.</td><td><code>preset=rain</code> <code>emitter=shell</code> <code>paused=on</code></td><td><a href="../../../index.html?preset=rain#emitter=shell&amp;paused=1" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?preset=rain&amp;autoplay=1#emitter=shell&amp;paused=1" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes</a></td><td>Cyberpunk (Synthwave) palette recoloring both the HUD and 3D WebGL scene.</td><td><code>preset=rain</code> <code>emitter=shell</code></td><td><a href="../../../index.html?preset=rain#emitter=shell" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?preset=rain&amp;autoplay=1#emitter=shell" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes</a></td><td>Light (New Game) palette with high-contrast daylight canvas and grid.</td><td><code>preset=rain</code> <code>emitter=shell</code></td><td><a href="../../../index.html?preset=rain#emitter=shell" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?preset=rain&amp;autoplay=1#emitter=shell" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes</a></td><td>Ocean (Hydro Zone) palette active across both the 3D scene and HUD.</td><td><code>preset=rain</code> <code>emitter=shell</code></td><td><a href="../../../index.html?preset=rain#emitter=shell" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?preset=rain&amp;autoplay=1#emitter=shell" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="report-section" id="section-1">
+      <h2>1. Episode 5: Particle emitter modes, burst/pause controls, and ThemeCAD palettes <span class="status-badge passed">PASS (11.8s)</span></h2>
+        <blockquote class="report-narration">Deterministic particle emitters let you probe the gravitational field with fountains, broad rain curtains, focused jets, and expanding shells.</blockquote>
+        <blockquote class="report-narration">The rain preset drops a wide sheet of particles across the chamber, contrasting calm hovering in the center with sharp deflection near the rims.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Rain preset showering particles across the calm chamber and portal rims.</figcaption>
           <img src="screenshots/01-01-emitter-rain.webp" alt="Rain preset showering particles across the calm chamber and portal rims." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html?preset=rain" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?preset=rain&amp;autoplay=1" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;name&quot;:&quot;rain&quot;,&quot;preset&quot;:&quot;rain&quot;,&quot;params&quot;:{}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>preset=rain</code></span></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">Switching emitter mode to jet aims a tight stream of particles, and Burst times one hundred floods the trajectory immediately.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Jet emitter mode with a 100-particle burst launched through the portal axis.</figcaption>
           <img src="screenshots/02-02-emitter-jet-burst.webp" alt="Jet emitter mode with a 100-particle burst launched through the portal axis." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html?preset=rain#emitter=jet" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?preset=rain&amp;autoplay=1#emitter=jet" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;name&quot;:&quot;rain&quot;,&quot;preset&quot;:&quot;rain&quot;,&quot;params&quot;:{&quot;emitter&quot;:&quot;jet&quot;}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>preset=rain</code></span><span class="config-pill"><code>emitter=jet</code></span></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">Shell mode spawns particles on a sphere around the portals. You can pause and resume at any moment to inspect crossings or clear the cloud.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Shell emitter burst paused mid-flight to inspect particle distribution around the portals.</figcaption>
           <img src="screenshots/03-03-emitter-shell-paused.webp" alt="Shell emitter burst paused mid-flight to inspect particle distribution around the portals." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html?preset=rain#emitter=shell&amp;paused=1" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?preset=rain&amp;autoplay=1#emitter=shell&amp;paused=1" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;name&quot;:&quot;rain&quot;,&quot;preset&quot;:&quot;rain&quot;,&quot;params&quot;:{&quot;emitter&quot;:&quot;shell&quot;,&quot;paused&quot;:true}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>preset=rain</code></span><span class="config-pill"><code>emitter=shell</code></span><span class="config-pill"><code>paused=on</code></span></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">At the bottom of the panel, ThemeCAD palettes recolor both the interface and the three-dimensional WebGL scene together, starting with Synthwave.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Cyberpunk (Synthwave) palette recoloring both the HUD and 3D WebGL scene.</figcaption>
           <img src="screenshots/04-04-theme-synthwave.webp" alt="Cyberpunk (Synthwave) palette recoloring both the HUD and 3D WebGL scene." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html?preset=rain#emitter=shell" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?preset=rain&amp;autoplay=1#emitter=shell" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;name&quot;:&quot;rain&quot;,&quot;preset&quot;:&quot;rain&quot;,&quot;params&quot;:{&quot;emitter&quot;:&quot;shell&quot;}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>preset=rain</code></span><span class="config-pill"><code>emitter=shell</code></span></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">You can switch to a bright daylight theme like New Game or a deep aquatic palette like Hydro Zone without interrupting the simulation.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Light (New Game) palette with high-contrast daylight canvas and grid.</figcaption>
           <img src="screenshots/05-05-theme-newgame.webp" alt="Light (New Game) palette with high-contrast daylight canvas and grid." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html?preset=rain#emitter=shell" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?preset=rain&amp;autoplay=1#emitter=shell" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;name&quot;:&quot;rain&quot;,&quot;preset&quot;:&quot;rain&quot;,&quot;params&quot;:{&quot;emitter&quot;:&quot;shell&quot;}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>preset=rain</code></span><span class="config-pill"><code>emitter=shell</code></span></div>
+          </div>
         </figure>
         <figure class="screenshot-card">
           <figcaption>Ocean (Hydro Zone) palette active across both the 3D scene and HUD.</figcaption>
           <img src="screenshots/06-06-theme-hydrozone.webp" alt="Ocean (Hydro Zone) palette active across both the 3D scene and HUD." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html?preset=rain#emitter=shell" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?preset=rain&amp;autoplay=1#emitter=shell" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;name&quot;:&quot;rain&quot;,&quot;preset&quot;:&quot;rain&quot;,&quot;params&quot;:{&quot;emitter&quot;:&quot;shell&quot;}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>preset=rain</code></span><span class="config-pill"><code>emitter=shell</code></span></div>
+          </div>
         </figure>
     </section>
   </main>
   <footer class="site-footer">Generated by <code>gravitic-portals</code> Playwright demo suite.</footer>
+  <script>document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".config-copy-btn");if(!b)return;var j=b.getAttribute("data-config-json");if(!j||!navigator.clipboard)return;navigator.clipboard.writeText(j).then(function(){var orig=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=orig;},1400);});});</script>
 </body>
 </html>

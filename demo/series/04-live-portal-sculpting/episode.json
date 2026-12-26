@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "slug": "04-live-portal-sculpting",
+  "title": "Episode 4 — Live Portal Geometry Sculpting",
+  "projectName": "gravitic-portals",
+  "generatedAt": "2026-12-26T19:28:09.121Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 74.08,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 4: Live portal position, tilt, and radius editing",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Every portal disk can be moved, tilted, and resized live while the correcting field, streamlines, and heat map recompute on the fly."
+        },
+        {
+          "kind": "narration",
+          "text": "Select portal two in the Portal section to edit the upper disk independently of the floor disk."
+        },
+        {
+          "kind": "narration",
+          "text": "Raising center y stretches the gap between the disks, increasing the potential difference delta phi and weakening gravity cancellation at the midpoint."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Portal 2 raised to y = 4.2m, increasing ΔΦ and widening the gap.",
+          "imageRelPath": "screenshots/01-01-portal2-raised.webp",
+          "alt": "Portal 2 raised to y = 4.2m, increasing ΔΦ and widening the gap.",
+          "config": {
+            "label": "Portal 2 raised to y = 4.2m, increasing ΔΦ and widening the gap.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Shifting center x and tilting pitch angles the upper disk away from parallel, bending the streamlines into an asymmetric arc."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Portal 2 shifted along x and pitched to -40°, bending the field and streamlines asymmetrically.",
+          "imageRelPath": "screenshots/02-02-portal2-offset-tilted.webp",
+          "alt": "Portal 2 shifted along x and pitched to -40°, bending the field and streamlines asymmetrically.",
+          "config": {
+            "label": "Portal 2 shifted along x and pitched to -40°, bending the field and streamlines asymmetrically.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Adjusting the radius slider changes the scale ratio lambda in real time, immediately reshaping both rim singularities."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Portal 2 radius reduced to 0.75m, updating λ and sharpening the upper rim field.",
+          "imageRelPath": "screenshots/03-03-portal2-resized.webp",
+          "alt": "Portal 2 radius reduced to 0.75m, updating λ and sharpening the upper rim field.",
+          "config": {
+            "label": "Portal 2 radius reduced to 0.75m, updating λ and sharpening the upper rim field.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Orbiting around the sculpted pair shows the full three-dimensional geometry of the deformed gravitational field."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Orbited view of the custom-sculpted asymmetric portal pair.",
+          "imageRelPath": "screenshots/04-04-sculpted-orbit.webp",
+          "alt": "Orbited view of the custom-sculpted asymmetric portal pair.",
+          "config": {
+            "label": "Orbited view of the custom-sculpted asymmetric portal pair.",
+            "experimentSlug": "gravitic-portals",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "gravitic-portals",
+              "v": 1,
+              "params": {}
+            }
+          }
+        }
+      ],
+      "durationMs": 7963
+    }
+  ]
+}

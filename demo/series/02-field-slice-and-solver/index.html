@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Episode 2 — Scalar Potential, Slices &amp; Reference Solver</title>
   <meta name="demo-duration" content="89.0s" />
-  <meta name="demo-tts-provider" content="elevenlabs" />
-  <meta name="demo-cue-count" content="6" />
+  <meta name="demo-tts-provider" content="preserved" />
+  <meta name="demo-cue-count" content="0" />
   <link rel="stylesheet" href="../../themes.css" />
   <link rel="stylesheet" href="../../demo.css" />
   <script src="../../theme.js"></script>
@@ -45,15 +45,15 @@
   <header class="site-header">
     <div class="site-header-inner">
       <div class="site-header-top">
-        <nav class="breadcrumbs"><a href="../">Demo Series</a></nav>
+        <nav class="breadcrumbs"><a href="../../../../../companion/gravitic-portals/">Overview</a> / <a href="../../../">Live Experiment</a> / <a href="../">Demo Series</a></nav>
         <label class="theme-picker">Theme <select id="demo-theme-select" aria-label="Color theme"></select></label>
       </div>
       <h1>Episode 2 — Scalar Potential, Slices &amp; Reference Solver</h1>
       <ul class="meta-list">
-        <li><strong>Generated:</strong> 2026-12-25T03:27:39.299Z</li>
+        <li><strong>Generated:</strong> 2026-12-26T19:27:51.719Z</li>
         <li><strong>Tests:</strong> 1/1 passed</li>
         <li><strong>Screenshots:</strong> 6</li>
-        <li><strong>Video:</strong> <a href="video.mp4">video.mp4</a> (89.0s, 6 cues via <code>elevenlabs</code>)</li>
+        <li><strong>Video:</strong> <a href="video.mp4">video.mp4</a> (89.0s, 0 cues via <code>preserved</code>)</li>
         <li><strong>Subtitles:</strong> <a href="video.srt">SRT</a> / <a href="video.vtt">VTT</a></li>
       </ul>
     </div>
@@ -66,34 +66,77 @@
       </video>
       <p class="video-links">Download: <a href="video.mp4">video.mp4</a> · Subtitles: <a href="video.srt">video.srt</a> / <a href="video.vtt">video.vtt</a></p>
     </section>
-    <section class="report-section">
-      <h2>1. Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver <span class="status-badge passed">PASS (88.5s)</span></h2>
+    <section class="config-index-section">
+      <h2>Configurations Demonstrated</h2>
+      <table class="config-index-table">
+        <thead><tr><th>Section</th><th>Configuration</th><th>Key Parameters</th><th>Launch</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#section-1">1. Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver</a></td><td>Slice plane in default geff mode showing total effective gravity magnitude.</td><td></td><td><a href="../../../" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?autoplay=1" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver</a></td><td>Slice plane switched to ecf, highlighting intense correcting-field spikes at the portal rims.</td><td><code>sliceMode=ecf</code></td><td><a href="../../../index.html#sliceMode=ecf" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?autoplay=1#sliceMode=ecf" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver</a></td><td>Slice plane switched to phi, visualizing the scalar gravitational potential.</td><td><code>sliceMode=phi</code></td><td><a href="../../../index.html#sliceMode=phi" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?autoplay=1#sliceMode=phi" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver</a></td><td>Slice plane swept through the 3D volume and recentered on the portal axis.</td><td><code>sliceMode=phi</code></td><td><a href="../../../index.html#sliceMode=phi" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?autoplay=1#sliceMode=phi" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver</a></td><td>Arrow grid, rim streamlines, and geff slice plane layered together.</td><td></td><td><a href="../../../" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?autoplay=1" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+          <tr><td><a href="#section-1">1. Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver</a></td><td>Field source switched to the accurate boundary-element reference solver for direct comparison.</td><td><code>source=reference</code></td><td><a href="../../../index.html#source=reference" target="_blank" rel="noopener">Open</a> · <a href="../../../index.html?autoplay=1#source=reference" target="_blank" rel="noopener">▶ Autoplay</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="report-section" id="section-1">
+      <h2>1. Episode 2: Slice heat maps, z-offset sweep, layers, and reference solver <span class="status-badge passed">PASS (16.5s)</span></h2>
+        <blockquote class="report-narration">The movable slice plane turns the invisible gravitational field into a crisp two-dimensional heat map right through the portal disks.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Slice plane in default geff mode showing total effective gravity magnitude.</figcaption>
           <img src="screenshots/01-01-slice-geff.webp" alt="Slice plane in default geff mode showing total effective gravity magnitude." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?autoplay=1" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;params&quot;:{}}">Copy Config JSON</button></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">Switching the slice mode to ecf isolates the correcting field alone, lighting up the intense rim spikes that behave like electrostatic lightning rods.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Slice plane switched to ecf, highlighting intense correcting-field spikes at the portal rims.</figcaption>
           <img src="screenshots/02-02-slice-ecf.webp" alt="Slice plane switched to ecf, highlighting intense correcting-field spikes at the portal rims." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html#sliceMode=ecf" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?autoplay=1#sliceMode=ecf" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;params&quot;:{&quot;sliceMode&quot;:&quot;ecf&quot;}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>sliceMode=ecf</code></span></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">Switching to phi plots the scalar gravitational potential itself. Both portal patches sit at the same potential, bending contours smoothly around them.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Slice plane switched to phi, visualizing the scalar gravitational potential.</figcaption>
           <img src="screenshots/03-03-slice-phi.webp" alt="Slice plane switched to phi, visualizing the scalar gravitational potential." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html#sliceMode=phi" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?autoplay=1#sliceMode=phi" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;params&quot;:{&quot;sliceMode&quot;:&quot;phi&quot;}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>sliceMode=phi</code></span></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">Sweeping the slice z offset slides the cross-section from front to back, revealing how the field weakens smoothly away from the portal axis.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Slice plane swept through the 3D volume and recentered on the portal axis.</figcaption>
           <img src="screenshots/04-04-slice-recentered.webp" alt="Slice plane swept through the 3D volume and recentered on the portal axis." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html#sliceMode=phi" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?autoplay=1#sliceMode=phi" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;params&quot;:{&quot;sliceMode&quot;:&quot;phi&quot;}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>sliceMode=phi</code></span></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">You can also isolate the slice by hiding the arrow grid and rim streamlines, then bring them back to read vector direction alongside magnitude.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Arrow grid, rim streamlines, and geff slice plane layered together.</figcaption>
           <img src="screenshots/05-05-layers-restored.webp" alt="Arrow grid, rim streamlines, and geff slice plane layered together." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?autoplay=1" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;params&quot;:{}}">Copy Config JSON</button></div>
+          </div>
         </figure>
+        <blockquote class="report-narration">Finally, switching the field source from runtime to reference runs a full boundary-element panel solve so you can verify the fast tabulated lookup.</blockquote>
         <figure class="screenshot-card">
           <figcaption>Field source switched to the accurate boundary-element reference solver for direct comparison.</figcaption>
           <img src="screenshots/06-06-reference-solver.webp" alt="Field source switched to the accurate boundary-element reference solver for direct comparison." loading="lazy" />
+          <div class="config-bar">
+            <div class="config-actions"><a class="config-btn" href="../../../index.html#source=reference" target="_blank" rel="noopener">Open in Experiment</a><a class="config-btn config-btn-primary" href="../../../index.html?autoplay=1#source=reference" target="_blank" rel="noopener">▶ Launch Autoplay</a><button type="button" class="config-btn config-copy-btn" data-config-json="{&quot;$schema&quot;:&quot;cognotik-math-config/v1&quot;,&quot;experiment&quot;:&quot;gravitic-portals&quot;,&quot;v&quot;:1,&quot;params&quot;:{&quot;source&quot;:&quot;reference&quot;}}">Copy Config JSON</button></div>
+            <div class="config-pills"><span class="config-pill"><code>source=reference</code></span></div>
+          </div>
         </figure>
     </section>
   </main>
   <footer class="site-footer">Generated by <code>gravitic-portals</code> Playwright demo suite.</footer>
+  <script>document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".config-copy-btn");if(!b)return;var j=b.getAttribute("data-config-json");if(!j||!navigator.clipboard)return;navigator.clipboard.writeText(j).then(function(){var orig=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=orig;},1400);});});</script>
 </body>
 </html>
