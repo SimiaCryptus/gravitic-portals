@@ -1,0 +1,176 @@
+{
+  "$schema": "cognotik-math-configs/v1",
+  "experiment": "gravitic-portals",
+  "configs": [
+    {
+      "id": "calm-chamber-baseline",
+      "title": "Floor-to-Ceiling Calm Chamber (Baseline)",
+      "description": "Facing floor and ceiling portals at h = 2.5 m (ΔΦ = 24.525 m²/s²) generate an upward correcting field that cancels downward gravity to 0.000 m/s² at the chamber midpoint while conserving total energy.",
+      "tags": [
+        "calm-chamber",
+        "P1"
+      ],
+      "preset": "floor-ceiling",
+      "params": {},
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "metrics": {
+        "midpointGeff": 0,
+        "midpointEcf": 9.81,
+        "rimPeakEcf": 289.2848,
+        "dPhi": 24.525,
+        "lambda": 1,
+        "solverSource": "table",
+        "crossings": 0
+      }
+    },
+    {
+      "id": "pure-laplace-reference",
+      "title": "Pure Harmonic Capacitor (Reference BEM, No Gap Term)",
+      "description": "Disabling the coaxial gap term and switching to the live reference boundary-element solver reveals partial harmonic cancellation (~89.5% of g) and smooth lightning-rod rim gradients.",
+      "tags": [
+        "harmonic-boundary-field",
+        "P2"
+      ],
+      "preset": "floor-ceiling",
+      "params": {
+        "source": "reference",
+        "gap": false,
+        "sliceMode": "ecf"
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "metrics": {
+        "midpointGeff": 1.0309,
+        "midpointEcf": 8.7791,
+        "rimPeakEcf": 20.3304,
+        "dPhi": 24.525,
+        "lambda": 1,
+        "solverSource": "reference",
+        "crossings": 11
+      }
+    },
+    {
+      "id": "equipotential-null",
+      "title": "Wall-to-Wall Equipotential Null",
+      "description": "Two vertical portals at identical height (y = 1.5 m) already share ambient potential (ΔΦ = 0), so the correcting field vanishes identically and particles follow exact parabolas.",
+      "tags": [
+        "equipotential-null",
+        "P3"
+      ],
+      "preset": "wall-wall",
+      "params": {
+        "preset": "wall-wall"
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "metrics": {
+        "midpointGeff": 9.81,
+        "midpointEcf": 0,
+        "rimPeakEcf": 0,
+        "dPhi": 0,
+        "lambda": 1,
+        "solverSource": "table",
+        "maxAbsDE": 0
+      }
+    },
+    {
+      "id": "tilted-asymmetric",
+      "title": "Tilted 45° Asymmetric Potential Warp",
+      "description": "Pairing a flat floor portal with a 45° elevated portal bends equipotential contours asymmetrically across the room and funnels 136 particle crossings along curved streamlines.",
+      "tags": [
+        "asymmetric-dipole",
+        "P4"
+      ],
+      "preset": "tilt-45",
+      "params": {
+        "preset": "tilt-45",
+        "sliceMode": "phi"
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "metrics": {
+        "midpointGeff": 7.9902,
+        "midpointEcf": 3.5987,
+        "rimPeakEcf": 130.6983,
+        "dPhi": 24.525,
+        "lambda": 1,
+        "solverSource": "table",
+        "crossings": 136
+      }
+    },
+    {
+      "id": "unequal-radii-scaling",
+      "title": "Unequal Radii Geometric Compression (λ = 0.5)",
+      "description": "A wide floor disk (R = 1.4 m) linked to a half-size ceiling disk (R = 0.7 m) compresses exit trajectories by λ = 0.5 and pinches the calm chamber toward the smaller aperture.",
+      "tags": [
+        "geometric-scaling",
+        "P5"
+      ],
+      "preset": "unequal-radii",
+      "params": {
+        "preset": "unequal-radii"
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "metrics": {
+        "midpointGeff": 0,
+        "midpointEcf": 9.81,
+        "rimPeakEcf": 257.1143,
+        "dPhi": 24.525,
+        "lambda": 0.5,
+        "solverSource": "table",
+        "crossings": 5
+      }
+    },
+    {
+      "id": "naive-perpetual-loop",
+      "title": "Naive Portal Failure Mode (No Correcting Field)",
+      "description": "Turning off both physical disk and gap correcting terms restores raw 9.81 m/s² uniform gravity inside the chamber, driving 608 rapid floor-to-ceiling crossings in 3 seconds.",
+      "tags": [
+        "non-conservative-edge-case",
+        "P6"
+      ],
+      "preset": "floor-ceiling",
+      "params": {
+        "disks": false,
+        "gap": false
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "metrics": {
+        "midpointGeff": 9.81,
+        "midpointEcf": 0,
+        "rimPeakEcf": 0,
+        "dPhi": 24.525,
+        "lambda": 1,
+        "solverSource": "off",
+        "crossings": 608
+      }
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "$schema": "cognotik-math-configs-manifest/v1",
+  "experiment": "gravitic-portals",
+  "dir": "gravitic-portals",
+  "title": "Gravitic Portals",
+  "generatedAt": "2026-12-27T12:48:02.662Z",
+  "configs": [
+    {
+      "id": "calm-chamber-baseline",
+      "title": "Floor-to-Ceiling Calm Chamber (Baseline)",
+      "description": "Facing floor and ceiling portals at h = 2.5 m (ΔΦ = 24.525 m²/s²) generate an upward correcting field that cancels downward gravity to 0.000 m/s² at the chamber midpoint while conserving total energy.",
+      "tags": [
+        "calm-chamber",
+        "P1"
+      ],
+      "preset": "floor-ceiling",
+      "params": {},
+      "paramsDiff": {},
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "gravitic-portals",
+        "v": 1,
+        "preset": "floor-ceiling",
+        "params": {}
+      },
+      "urlSuffix": "?preset=floor-ceiling",
+      "autoplaySuffix": "?preset=floor-ceiling&autoplay=1",
+      "render": "configs/renders/calm-chamber-baseline.webp",
+      "hash": "be33bae6d74b",
+      "metrics": {
+        "midpointGeff": 0,
+        "midpointEcf": 9.81,
+        "rimPeakEcf": 289.2848,
+        "dPhi": 24.525,
+        "lambda": 1,
+        "solverSource": "table",
+        "crossings": 0,
+        "telemetry": "60 fps · 104 pts · 272 xings",
+        "canvas": "1280x800",
+        "renderMs": 3409,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T12:47:46.091Z"
+    },
+    {
+      "id": "pure-laplace-reference",
+      "title": "Pure Harmonic Capacitor (Reference BEM, No Gap Term)",
+      "description": "Disabling the coaxial gap term and switching to the live reference boundary-element solver reveals partial harmonic cancellation (~89.5% of g) and smooth lightning-rod rim gradients.",
+      "tags": [
+        "harmonic-boundary-field",
+        "P2"
+      ],
+      "preset": "floor-ceiling",
+      "params": {
+        "source": "reference",
+        "gap": false,
+        "sliceMode": "ecf"
+      },
+      "paramsDiff": {
+        "source": "reference",
+        "gap": false,
+        "sliceMode": "ecf"
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "gravitic-portals",
+        "v": 1,
+        "preset": "floor-ceiling",
+        "params": {
+          "source": "reference",
+          "gap": false,
+          "sliceMode": "ecf"
+        }
+      },
+      "urlSuffix": "?preset=floor-ceiling#source=reference&gap=0&sliceMode=ecf",
+      "autoplaySuffix": "?preset=floor-ceiling&autoplay=1#source=reference&gap=0&sliceMode=ecf",
+      "render": "configs/renders/pure-laplace-reference.webp",
+      "hash": "3bcc06e54e22",
+      "metrics": {
+        "midpointGeff": 1.0309,
+        "midpointEcf": 8.7791,
+        "rimPeakEcf": 20.3304,
+        "dPhi": 24.525,
+        "lambda": 1,
+        "solverSource": "reference",
+        "crossings": 11,
+        "telemetry": "60 fps · 104 pts · 263 xings",
+        "canvas": "1280x800",
+        "renderMs": 5226,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T12:47:51.694Z"
+    },
+    {
+      "id": "equipotential-null",
+      "title": "Wall-to-Wall Equipotential Null",
+      "description": "Two vertical portals at identical height (y = 1.5 m) already share ambient potential (ΔΦ = 0), so the correcting field vanishes identically and particles follow exact parabolas.",
+      "tags": [
+        "equipotential-null",
+        "P3"
+      ],
+      "preset": "wall-wall",
+      "params": {
+        "preset": "wall-wall"
+      },
+      "paramsDiff": {
+        "preset": "wall-wall"
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "gravitic-portals",
+        "v": 1,
+        "preset": "wall-wall",
+        "params": {}
+      },
+      "urlSuffix": "?preset=wall-wall",
+      "autoplaySuffix": "?preset=wall-wall&autoplay=1",
+      "render": "configs/renders/equipotential-null.webp",
+      "hash": "31dde272c7c6",
+      "metrics": {
+        "midpointGeff": 9.81,
+        "midpointEcf": 0,
+        "rimPeakEcf": 0,
+        "dPhi": 0,
+        "lambda": 1,
+        "solverSource": "table",
+        "maxAbsDE": 0,
+        "telemetry": "59 fps · 62 pts · 0 xings",
+        "canvas": "1280x800",
+        "renderMs": 2067,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T12:47:54.004Z"
+    },
+    {
+      "id": "tilted-asymmetric",
+      "title": "Tilted 45° Asymmetric Potential Warp",
+      "description": "Pairing a flat floor portal with a 45° elevated portal bends equipotential contours asymmetrically across the room and funnels 136 particle crossings along curved streamlines.",
+      "tags": [
+        "asymmetric-dipole",
+        "P4"
+      ],
+      "preset": "tilt-45",
+      "params": {
+        "preset": "tilt-45",
+        "sliceMode": "phi"
+      },
+      "paramsDiff": {
+        "preset": "tilt-45",
+        "sliceMode": "phi"
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "gravitic-portals",
+        "v": 1,
+        "preset": "tilt-45",
+        "params": {
+          "sliceMode": "phi"
+        }
+      },
+      "urlSuffix": "?preset=tilt-45#sliceMode=phi",
+      "autoplaySuffix": "?preset=tilt-45&autoplay=1#sliceMode=phi",
+      "render": "configs/renders/tilted-asymmetric.webp",
+      "hash": "18c029351daa",
+      "metrics": {
+        "midpointGeff": 7.9902,
+        "midpointEcf": 3.5987,
+        "rimPeakEcf": 130.6983,
+        "dPhi": 24.525,
+        "lambda": 1,
+        "solverSource": "table",
+        "crossings": 136,
+        "telemetry": "60 fps · 82 pts · 48 xings",
+        "canvas": "1280x800",
+        "renderMs": 3083,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T12:47:57.150Z"
+    },
+    {
+      "id": "unequal-radii-scaling",
+      "title": "Unequal Radii Geometric Compression (λ = 0.5)",
+      "description": "A wide floor disk (R = 1.4 m) linked to a half-size ceiling disk (R = 0.7 m) compresses exit trajectories by λ = 0.5 and pinches the calm chamber toward the smaller aperture.",
+      "tags": [
+        "geometric-scaling",
+        "P5"
+      ],
+      "preset": "unequal-radii",
+      "params": {
+        "preset": "unequal-radii"
+      },
+      "paramsDiff": {
+        "preset": "unequal-radii"
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "gravitic-portals",
+        "v": 1,
+        "preset": "unequal-radii",
+        "params": {}
+      },
+      "urlSuffix": "?preset=unequal-radii",
+      "autoplaySuffix": "?preset=unequal-radii&autoplay=1",
+      "render": "configs/renders/unequal-radii-scaling.webp",
+      "hash": "a254c87a958e",
+      "metrics": {
+        "midpointGeff": 0,
+        "midpointEcf": 9.81,
+        "rimPeakEcf": 257.1143,
+        "dPhi": 24.525,
+        "lambda": 0.5,
+        "solverSource": "table",
+        "crossings": 5,
+        "telemetry": "60 fps · 82 pts · 314 xings",
+        "canvas": "1280x800",
+        "renderMs": 3040,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T12:48:00.716Z"
+    },
+    {
+      "id": "naive-perpetual-loop",
+      "title": "Naive Portal Failure Mode (No Correcting Field)",
+      "description": "Turning off both physical disk and gap correcting terms restores raw 9.81 m/s² uniform gravity inside the chamber, driving 608 rapid floor-to-ceiling crossings in 3 seconds.",
+      "tags": [
+        "non-conservative-edge-case",
+        "P6"
+      ],
+      "preset": "floor-ceiling",
+      "params": {
+        "disks": false,
+        "gap": false
+      },
+      "paramsDiff": {
+        "disks": false,
+        "gap": false
+      },
+      "launch": {
+        "autoplay": true,
+        "warmup": 360,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "gravitic-portals",
+        "v": 1,
+        "preset": "floor-ceiling",
+        "params": {
+          "disks": false,
+          "gap": false
+        }
+      },
+      "urlSuffix": "?preset=floor-ceiling#disks=0&gap=0",
+      "autoplaySuffix": "?preset=floor-ceiling&autoplay=1#disks=0&gap=0",
+      "render": "configs/renders/naive-perpetual-loop.webp",
+      "hash": "986168fe424d",
+      "metrics": {
+        "midpointGeff": 9.81,
+        "midpointEcf": 0,
+        "rimPeakEcf": 0,
+        "dPhi": 24.525,
+        "lambda": 1,
+        "solverSource": "off",
+        "crossings": 608,
+        "telemetry": "58 fps · 102 pts · 295 xings",
+        "canvas": "1280x800",
+        "renderMs": 1603,
+        "consoleErrors": 0
+      },
+      "renderedAt": "2026-12-27T12:48:02.659Z"
+    }
+  ]
+}
